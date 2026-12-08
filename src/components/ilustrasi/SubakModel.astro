@@ -1,0 +1,96 @@
+---
+// Model mainan Subak: 8 subak di satu aliran sungai mengatur jadwal tanam.
+// Terlalu serempak → air tidak cukup saat semua menggenangi sawah bersamaan.
+// Terlalu tersebar → selalu ada padi di suatu tempat, hama tidak pernah kelaparan.
+// Terinspirasi penelitian Lansing (1993, 2017); angka di sini ilustrasi, bukan data lapangan.
+const N = 8, BULAN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+---
+<figure class="sbk">
+  <div class="sbk-top">
+    <label class="slider">
+      <span>Jadwal tanam</span>
+      <input class="sbk-in" type="range" min="1" max={N} step="1" value={N} aria-label="Jumlah kelompok jadwal tanam" />
+    </label>
+    <p class="sbk-g" aria-live="polite"></p>
+  </div>
+  <div class="sbk-body">
+    <div class="sbk-cal" role="img" aria-label="Kalender tanam setiap subak">
+      <div class="sbk-row head"><span></span>{BULAN.map((b) => <i>{b}</i>)}</div>
+      {Array.from({ length: N }, (_, r) => (
+        <div class="sbk-row" data-r={r}><span>Subak {r + 1}</span>{BULAN.map((_, m) => <b data-m={m}></b>)}</div>
+      ))}
+      <div class="sbk-key"><span><i class="k air"></i>menggenangi sawah</span><span><i class="k tum"></i>padi tumbuh</span><span><i class="k ber"></i>bera (sawah dikeringkan)</span></div>
+    </div>
+    <div class="sbk-bars">
+      <div><span>Rugi karena hama</span><div class="bar"><b class="b-hama"></b></div></div>
+      <div><span>Rugi karena kurang air</span><div class="bar"><b class="b-air"></b></div></div>
+      <div class="hv"><span>Panen</span><div class="bar"><b class="b-panen"></b></div><strong class="v-panen"></strong></div>
+    </div>
+  </div>
+  <figcaption class="sbk-msg" aria-live="polite"></figcaption>
+  <p class="muted tiny">Model mainan yang terinspirasi penelitian J. Stephen Lansing tentang pura air Bali. Angkanya ilustrasi, bukan hasil pengukuran.</p>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.sbk').forEach((fig) => {
+    const N = 8, GROW = 9, CAP = 4;
+    const inp = fig.querySelector<HTMLInputElement>('.sbk-in')!;
+    const rows = fig.querySelectorAll<HTMLElement>('.sbk-row[data-r]');
+    const gEl = fig.querySelector<HTMLElement>('.sbk-g')!, msg = fig.querySelector<HTMLElement>('.sbk-msg')!;
+    const bH = fig.querySelector<HTMLElement>('.b-hama')!, bA = fig.querySelector<HTMLElement>('.b-air')!, bP = fig.querySelector<HTMLElement>('.b-panen')!;
+    const vP = fig.querySelector<HTMLElement>('.v-panen')!;
+    const render = () => {
+      const g = Number(inp.value);
+      const off = Array.from({ length: N }, (_, r) => r % g); // kelompok j mulai tanam pada bulan ke-j
+      const state = (r: number, m: number) => { const d = (m - off[r] + 12) % 12; return d === 0 ? 'air' : d < GROW ? 'tum' : 'ber'; };
+      rows.forEach((row) => {
+        const r = Number(row.dataset.r);
+        row.querySelectorAll<HTMLElement>('b').forEach((c) => (c.className = state(r, Number(c.dataset.m))));
+      });
+      // Hama: makin lama semua sawah bera bersamaan, makin banyak hama mati kelaparan.
+      let run = 0, best = 0;
+      for (let m = 0; m < 24; m++) { const allFallow = off.every((_, r) => state(r, m % 12) === 'ber'); run = allFallow ? run + 1 : 0; best = Math.max(best, Math.min(run, 3)); }
+      const hama = 45 * (1 - best / 3);
+      // Air: sungai hanya cukup untuk menggenangi beberapa subak sekaligus.
+      let peak = 0;
+      for (let m = 0; m < 12; m++) peak = Math.max(peak, off.filter((_, r) => state(r, m) === 'air').length);
+      const air = 40 * Math.max(0, peak - CAP) / CAP;
+      const panen = 100 - hama - air;
+      bH.style.width = `${hama}%`; bA.style.width = `${air}%`; bP.style.width = `${panen}%`;
+      vP.textContent = `${Math.round(panen)}%`;
+      gEl.textContent = g === 1 ? 'Semua subak menanam serempak' : g === N ? 'Setiap subak punya jadwal sendiri' : `${g} kelompok jadwal tanam`;
+      msg.textContent = g === 1
+        ? 'Hama kelaparan saat semua sawah bera bersamaan. Tetapi saat semua menggenangi sawah pada bulan yang sama, air sungai tidak cukup.'
+        : g === N ? 'Air cukup, tetapi selalu ada padi muda di suatu tempat. Hama berpindah dari sawah ke sawah dan tidak pernah kelaparan.'
+        : panen >= 85 ? 'Seimbang: cukup serempak untuk membuat hama kelaparan, cukup tersebar agar air sungai mencukupi. Inilah yang diatur oleh pura air.'
+        : 'Coba geser lagi. Di mana titik seimbangnya?';
+    };
+    inp.addEventListener('input', render);
+    render();
+  });
+</script>
+<style>
+  .sbk { margin: 0; }
+  .sbk-top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+  .sbk-g { margin: 0; font-family: var(--font-display); color: var(--accent); font-size: 1.15rem; }
+  .sbk-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; margin-top: 18px; align-items: center; }
+  @media (max-width: 760px) { .sbk-body { grid-template-columns: 1fr; } }
+  .sbk-row { display: grid; grid-template-columns: 64px repeat(12, 1fr); gap: 3px; margin-bottom: 3px; align-items: center; }
+  .sbk-row span { font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; }
+  .sbk-row.head i { font-style: normal; font-size: 0.7rem; color: var(--ink-3); text-align: center; }
+  .sbk-row b { height: 18px; border-radius: 3px; transition: background 0.35s; }
+  .sbk-row b.air, .k.air { background: #5aa7ff; }
+  .sbk-row b.tum, .k.tum { background: #7ee0a1; }
+  .sbk-row b.ber, .k.ber { background: #6b5137; }
+  .sbk-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 0.78rem; color: var(--ink-2); }
+  .k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .sbk-bars { display: grid; gap: 14px; }
+  .sbk-bars span { font-size: 0.88rem; color: var(--ink-2); }
+  .bar { height: 14px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; margin-top: 4px; }
+  .bar b { display: block; height: 100%; border-radius: 999px; transition: width 0.4s; }
+  .b-hama { background: #ff8a7a; }
+  .b-air { background: #5aa7ff; }
+  .b-panen { background: var(--accent); }
+  .hv { position: relative; }
+  .v-panen { font-family: var(--font-display); font-size: 1.8rem; color: var(--accent); display: block; margin-top: 6px; }
+  .sbk-msg { margin-top: 16px; color: var(--ink); min-height: 3em; }
+</style>

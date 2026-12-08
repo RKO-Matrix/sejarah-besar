@@ -1,0 +1,478 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import Kuis from '../../components/Kuis.astro';
+import Sumber from '../../components/Sumber.astro';
+import PetaNusantara from '../../components/PetaNusantara.astro';
+import PiringDunia from '../../components/ilustrasi/PiringDunia.astro';
+import GrafikEnergi from '../../components/ilustrasi/GrafikEnergi.astro';
+import GrafikPopulasi from '../../components/ilustrasi/GrafikPopulasi.astro';
+import { AMBANG } from '../../data/ambang';
+import '../../styles/ambang.css';
+
+const a = AMBANG[7];
+const prev = AMBANG[6];
+
+const bahan = [
+  { n: 'Cabai', ikon: '🌶️', lon: -97, lat: 19, asal: 'Meksiko', tag: 'baru' as const,
+    isi: 'Cabai dijinakkan di Meksiko dan baru tiba di Asia pada abad ke-16. Sebelumnya, rasa pedas masakan Nusantara datang dari lada, jahe, dan cabai jawa, kerabat lada yang asli Asia.' },
+  { n: 'Singkong', ikon: '🥔', lon: -60, lat: -12, asal: 'tepi selatan lembah Amazon', tag: 'baru' as const,
+    isi: 'Kini menjadi tiwul, getuk, tape, dan keripik. Di beberapa daerah, singkong sempat menjadi makanan pokok saat beras langka.' },
+  { n: 'Jagung', ikon: '🌽', lon: -100, lat: 18, asal: 'Meksiko', tag: 'baru' as const,
+    isi: 'Dijinakkan dari rumput liar teosinte (Ambang 7). Kini menjadi makanan pokok di sebagian Madura dan Nusa Tenggara.' },
+  { n: 'Kacang tanah', ikon: '🥜', lon: -64, lat: -22, asal: 'Amerika Selatan', tag: 'baru' as const,
+    isi: 'Bumbu pecel, gado-gado, dan sate tidak akan ada tanpanya.' },
+  { n: 'Kentang', ikon: '🥔', lon: -71, lat: -15, asal: 'Pegunungan Andes, Peru', tag: 'baru' as const,
+    isi: 'Kini ditanam di dataran tinggi seperti Dieng dan Pangalengan.' },
+  { n: 'Tomat', ikon: '🍅', lon: -80, lat: -5, asal: 'Amerika Selatan dan Tengah', tag: 'baru' as const,
+    isi: 'Dari sambal tomat sampai sayur asem, tomat baru dikenal di Asia setelah kapal-kapal mulai menyeberangi samudra.' },
+  { n: 'Kopi', ikon: '☕', lon: 38, lat: 8, asal: 'Ethiopia, lewat Yaman', tag: 'baru' as const,
+    isi: 'VOC mengirim bibit kopi arabika dari Yaman lewat Malabar, India, ke Batavia pada 1696. Bibit pertama gagal karena banjir; kiriman kedua pada 1699 berhasil. Tak lama kemudian, "Java" menjadi nama lain untuk kopi.' },
+  { n: 'Padi', ikon: '🌾', lon: 120.5, lat: 30, asal: 'Lembah Yangtze, Tiongkok', tag: 'lama' as const,
+    isi: 'Dijinakkan di Tiongkok (Ambang 7) dan tiba di Nusantara ribuan tahun lalu.' },
+  { n: 'Tempe', ikon: '🫘', lon: 114, lat: 36, asal: 'kedelai dari Tiongkok; tempe dari Jawa', tag: 'lama' as const,
+    isi: 'Kedelainya berasal dari Tiongkok, tetapi tempe adalah temuan Jawa: kedelai difermentasi dengan jamur Rhizopus. Jamur, kerabat jauh kita di Ambang 5, bekerja di dapur.' },
+  { n: 'Cengkih', ikon: '🌿', lon: 127.4, lat: 0.7, asal: 'Maluku Utara', tag: 'asli' as const,
+    isi: 'Sampai zaman kolonial, cengkih hanya tumbuh di beberapa pulau di Maluku. Cengkih Maluku diperdagangkan sampai Tiongkok, India, dan Eropa jauh sebelum kapal Eropa tiba.' },
+];
+
+const situs = [
+  { id: 'ternate', nama: 'Ternate & Tidore', lon: 127.36, lat: 0.75, warna: '#7ee0a1', dy: -12,
+    isi: 'Pulau-pulau cengkih. Pada November 1521, sisa armada ekspedisi Magellan tiba di Maluku dan memuat cengkih di Tidore. Kapal Victoria pulang ke Spanyol pada September 1522: pelayaran pertama mengelilingi Bumi, demi cengkih.' },
+  { id: 'banda', nama: 'Banda (Run)', lon: 129.8, lat: -4.53, warna: '#ff8a7a', dy: 24,
+    isi: 'Sampai pertengahan abad ke-19, Kepulauan Banda adalah satu-satunya sumber pala dan fuli di dunia. Pulau Run yang mungil diperebutkan Inggris dan Belanda.' },
+  { id: 'ambon', nama: 'Ambon', lon: 128.18, lat: -3.7, warna: '#ffb36b', dx: -10, anchor: 'end' as const, dy: -10,
+    isi: 'Pusat perkebunan cengkih VOC. Untuk menjaga harga, VOC membatasi cengkih di sekitar Ambon dan memusnahkan pohon cengkih di tempat lain.' },
+  { id: 'batavia', nama: 'Batavia', lon: 106.83, lat: -6.13, warna: '#c9a2ff', dy: -12,
+    isi: 'Didirikan VOC pada 1619 di bekas Jayakarta, menjadi pusat jaringan dagang Belanda di Asia. Kini Jakarta.' },
+];
+
+const skenario = [
+  { k: 'SSP1-1.9', n: 'Emisi turun sangat cepat', s: 1.4, sr: '1,0–1,8', l: [0.28, 0.55], isi: 'Emisi CO₂ dunia mencapai nol bersih sekitar pertengahan abad ini.' },
+  { k: 'SSP1-2.6', n: 'Emisi turun cepat', s: 1.8, sr: '1,3–2,4', l: [0.32, 0.62], isi: 'Emisi CO₂ mencapai nol bersih pada paruh kedua abad ini.' },
+  { k: 'SSP2-4.5', n: 'Jalan tengah', s: 2.7, sr: '2,1–3,5', l: [0.44, 0.76], isi: 'Emisi bertahan di sekitar tingkat sekarang sampai pertengahan abad, lalu turun perlahan.' },
+  { k: 'SSP3-7.0', n: 'Emisi terus naik', s: 3.6, sr: '2,8–4,6', l: [0.55, 0.9], isi: 'Emisi naik dua kali lipat pada 2100.' },
+  { k: 'SSP5-8.5', n: 'Emisi sangat tinggi', s: 4.4, sr: '3,3–5,7', l: [0.63, 1.01], isi: 'Emisi naik dua kali lipat pada 2050.' },
+];
+
+const banding = [
+  { n: 'Penduduk dunia', d: '1 miliar', k: '8,1 miliar' },
+  { n: 'Harapan hidup saat lahir', d: '29 tahun', k: '73 tahun' },
+  { n: 'Anak yang meninggal sebelum usia 5 tahun', d: '43%', k: '4%' },
+  { n: 'Energi yang dipakai per orang', d: '± 650 watt', k: '± 2.400 watt' },
+  { n: 'CO₂ di udara', d: '± 280 ppm', k: '427 ppm' },
+];
+
+const kuis = [
+  { q: 'Apa yang dicari ekspedisi Magellan sampai berlayar mengelilingi dunia?',
+    o: ['Emas Papua', 'Cengkih dari Maluku', 'Kopi dari Jawa'], a: 1,
+    e: 'Kapal Victoria pulang ke Spanyol pada 1522 dengan muatan cengkih dari Tidore: pelayaran pertama mengelilingi Bumi.' },
+  { q: 'Dari mana asal cabai yang kini ada di hampir setiap masakan Indonesia?',
+    o: ['India', 'Meksiko', 'Maluku'], a: 1,
+    e: 'Cabai baru tiba di Asia pada abad ke-16, bagian dari Pertukaran Kolumbus antara Amerika dan dunia lama.' },
+  { q: 'Berapa bagian energi dunia yang masih berasal dari bahan bakar fosil?',
+    o: ['Sekitar 20%', 'Sekitar 50%', 'Sekitar 80%'], a: 2,
+    e: 'Batu bara, minyak, dan gas masih menyumbang sekitar empat perlima energi dunia. Energi surya dan angin tumbuh paling cepat, tetapi bagiannya masih kecil.' },
+  { q: 'Pada 1800, berapa persen anak di dunia meninggal sebelum usia 5 tahun?',
+    o: ['Sekitar 4%', 'Sekitar 15%', 'Sekitar 43%'], a: 2,
+    e: 'Hampir separuh anak meninggal sebelum usia lima tahun. Kini sekitar 4%. Ini salah satu hasil terbesar pembelajaran kolektif: vaksin, air bersih, dan ilmu kedokteran.' },
+];
+
+const sumber = [
+  { t: 'Kleinrock, L. The Day the Infant Internet Uttered its First Words. UCLA.', u: 'https://www.lk.cs.ucla.edu/internet_first_words.html', n: 'Pesan pertama ARPANET, 29 Oktober 1969: "lo".' },
+  { t: 'Leiner, B. M. et al. Brief History of the Internet. Internet Society.', u: 'https://www.internetsociety.org/internet/history-internet/brief-history-internet/', n: 'Gagasan paket; peralihan ARPANET ke TCP/IP pada 1 Januari 1983.' },
+  { t: 'CERN. A short history of the Web.', u: 'https://home.cern/science/computing/the-birth-of-the-web/short-history-web/', n: 'Usulan Maret 1989; server pertama akhir 1990; dibebaskan 30 April 1993.' },
+  { t: 'Wikipedia bahasa Indonesia. Palapa A1.', u: 'https://id.wikipedia.org/wiki/Palapa_A1', n: 'Peluncuran 8 Juli 1976; negara ketiga dengan sistem komunikasi satelit domestik. Sumber sekunder.' },
+  { t: 'detikEdu (2023). Sejarah Internet di Indonesia, Dulu Dikenal dengan Paguyuban Network.', u: 'https://www.detik.com/edu/detikpedia/d-6755100/sejarah-internet-di-indonesia-dulu-dikenal-dengan-paguyuban-network', n: 'IndoNet (1994), penyedia internet komersial pertama. Sumber sekunder.' },
+  { t: 'TeleGeography (2023). Do Submarine Cables Account For Over 99% of Intercontinental Data Traffic?', u: 'https://resources.telegeography.com/2023-mythbusting-part-3', n: 'Hampir semua lalu lintas data antarbenua lewat kabel bawah laut.' },
+  { t: 'Apple (2007). Apple Reinvents the Phone with iPhone. Siaran pers, 9 Januari 2007.', u: 'https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/', n: 'iPhone diperkenalkan.' },
+  { t: 'ITU (2025). Facts and Figures 2025: Internet use; Mobile phone ownership.', u: 'https://www.itu.int/itu-d/reports/statistics/2025/10/15/ff25-internet-use/', n: '6 miliar pengguna internet (74%); 2,2 miliar belum terhubung; 82% orang usia 10+ memiliki ponsel.' },
+  { t: 'APJII (2026). Survei Penetrasi Internet Indonesia 2026, lewat IDX Channel.', u: 'https://www.idxchannel.com/playlists/pengguna-internet-indonesia-meningkat-capai-235-juta-orang-di-2026', n: '± 235,26 juta pengguna (81,72%). Laporan berita; laporan lengkap diterbitkan APJII.' },
+  { t: 'Vosoughi, S., Roy, D. & Aral, S. (2018). The spread of true and false news online. Science 359, 1146–1151.', u: 'https://doi.org/10.1126/science.aap9559', n: 'Kabar bohong menyebar lebih jauh dan lebih cepat daripada kabar benar.' },
+  { t: 'Nunn, N. & Qian, N. (2010). The Columbian Exchange: A History of Disease, Food, and Ideas. Journal of Economic Perspectives 24, 163–188.', u: 'https://doi.org/10.1257/jep.24.2.163', n: 'Pertukaran tanaman antara Amerika dan dunia lama.' },
+  { t: 'Kraft, K. H. et al. (2014). Multiple lines of evidence for the origin of domesticated chili pepper, Capsicum annuum, in Mexico. PNAS 111, 6165–6170.', u: 'https://doi.org/10.1073/pnas.1308933111', n: 'Asal cabai.' },
+  { t: 'Olsen, K. M. & Schaal, B. A. (1999). Evidence on the origin of cassava: Phylogeography of Manihot esculenta. PNAS 96, 5586–5591.', u: 'https://doi.org/10.1073/pnas.96.10.5586', n: 'Asal singkong.' },
+  { t: 'Bertioli, D. J. et al. (2016). The genome sequences of Arachis duranensis and Arachis ipaensis, the diploid ancestors of cultivated peanut. Nature Genetics 48, 438–446.', u: 'https://doi.org/10.1038/ng.3517', n: 'Asal kacang tanah.' },
+  { t: 'Spooner, D. M. et al. (2005). A single domestication for potato based on multilocus AFLP genotyping. PNAS 102, 14694–14699.', u: 'https://doi.org/10.1073/pnas.0507400102', n: 'Asal kentang.' },
+  { t: 'Wikipedia. Coffee production in Indonesia.', u: 'https://en.wikipedia.org/wiki/Coffee_production_in_Indonesia', n: 'Sumber sekunder: kopi tiba di Batavia 1696 dan 1699.' },
+  { t: 'Wikipedia. Clove.', u: 'https://en.wikipedia.org/wiki/Clove', n: 'Sumber sekunder: cengkih Maluku; Pierre Poivre, 1770.' },
+  { t: 'Wikipedia. Magellan expedition.', u: 'https://en.wikipedia.org/wiki/Magellan_expedition', n: 'Sumber sekunder: tiba di Maluku November 1521, kembali September 1522.' },
+  { t: 'Wikipedia. Banda Islands.', u: 'https://en.wikipedia.org/wiki/Banda_Islands', n: 'Sumber sekunder: satu-satunya sumber pala; penaklukan 1621.' },
+  { t: 'Wikipedia. Run (island).', u: 'https://en.wikipedia.org/wiki/Run_(island)', n: 'Sumber sekunder: Perjanjian Breda 1667.' },
+  { t: 'Our World in Data. Energy (berdasarkan Smil, 2017, dan Energy Institute Statistical Review of World Energy).', u: 'https://ourworldindata.org/energy-production-consumption', n: 'Energi dunia menurut sumber, 1800–2025.' },
+  { t: 'Our World in Data. Population; Life expectancy; Child mortality.', u: 'https://ourworldindata.org/life-expectancy', n: 'Perbandingan 1800 dan hari ini (HYDE, Gapminder, PBB).' },
+  { t: 'NOAA Global Monitoring Laboratory. Mauna Loa CO₂ annual mean data.', u: 'https://gml.noaa.gov/ccgg/trends/data.html', n: 'CO₂ rata-rata 2025: 427,35 ppm.' },
+  { t: 'IPCC (2021). Summary for Policymakers. In: Climate Change 2021: The Physical Science Basis. Cambridge University Press.', u: 'https://doi.org/10.1017/9781009157896.001', n: 'CO₂ tertinggi dalam 2 juta tahun; skenario pemanasan dan kenaikan muka laut.' },
+  { t: 'WMO (2025). WMO confirms 2024 as warmest year on record at about 1.55°C above pre-industrial level.', u: 'https://wmo.int/news/media-centre/wmo-confirms-2024-warmest-year-record-about-155degc-above-pre-industrial-level', n: 'Suhu 2024.' },
+  { t: 'IEA (2020). World Energy Outlook 2020.', u: 'https://www.iea.org/reports/world-energy-outlook-2020', n: 'Listrik surya di lokasi terbaik: termurah dalam sejarah.' },
+  { t: 'Abidin, H. Z. et al. (2011). Land subsidence of Jakarta (Indonesia) and its relation with urban development. Natural Hazards 59, 1753–1771.', u: 'https://doi.org/10.1007/s11069-011-9866-9', n: 'Penurunan tanah di Jakarta.' },
+  { t: 'Sagan, C. (1980). Cosmos. Random House.', u: 'https://en.wikipedia.org/wiki/Cosmos_(Carl_Sagan_book)', n: 'Kutipan penutup.' },
+  { t: 'OER Project. Big History Project, Unit 8–10: Expansion and Interconnection; Acceleration; The Future.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
+];
+---
+<Base
+  title="Ambang 8: Revolusi Modern"
+  description="Pala dari Banda ikut menentukan siapa yang memiliki Manhattan. Kisah dunia yang menyatu, revolusi energi, dan ambang berikutnya yang akan ditulis generasimu."
+  accent={a.warna}
+>
+  <section class="a-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 8 · {a.kapan}</span>
+      <h1>Revolusi Modern</h1>
+      <p class="lead hook">
+        Pala dari pulau-pulau mungil di Banda pernah begitu berharga sehingga bangsa-bangsa Eropa berperang memperebutkannya,
+        dan <strong>ikut menentukan siapa yang memiliki Manhattan</strong>.
+      </p>
+      <p class="draft-flag">● Draf: menunggu tinjauan</p>
+    </div>
+  </section>
+
+  <!-- TURN -->
+  <section class="satu">
+    <div class="narrow prose">
+      <span class="eyebrow reveal">Dari banyak dunia menjadi satu</span>
+      <h2 class="reveal">Sebelum 1500, manusia hidup di beberapa dunia yang terpisah</h2>
+      <p class="reveal">
+        Afrika, Eropa, dan Asia, termasuk Nusantara, sudah lama terhubung oleh jalur dagang darat dan laut. Tetapi Amerika,
+        Australia, dan pulau-pulau Pasifik nyaris tidak saling tahu. Selama ribuan tahun, manusia di sana belajar
+        dan menemukan hal-hal secara terpisah, termasuk pertanian (Ambang 7).
+      </p>
+      <p class="reveal">
+        Lalu, dalam beberapa puluh tahun, kapal-kapal menyambungkan semuanya. Salah satu yang paling dicari adalah rempah dari
+        Maluku. Ekspedisi Magellan berlayar ke barat untuk mencapai pulau-pulau cengkih, dan sisa awaknya pulang membawa
+        cengkih dari Tidore pada 1522, setelah mengelilingi Bumi untuk pertama kalinya.
+      </p>
+      <p class="reveal">
+        Begitu dunia menyatu, tanaman, hewan, penyakit, dan gagasan ikut menyeberang. Para sejarawan menyebutnya
+        <strong>Pertukaran Kolumbus</strong>. Hasilnya ada di piringmu.
+      </p>
+    </div>
+    <div class="wrap"><div class="panel pdwrap reveal"><h3>Dari mana isi piringmu?</h3><PiringDunia bahan={bahan} /></div></div>
+  </section>
+
+  <!-- DEEPEN: energi -->
+  <section class="energi">
+    <div class="narrow prose reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Menambang sinar matahari purba</h2>
+      <p>
+        Selama ribuan tahun, energi manusia datang dari otot, hewan, kayu bakar, angin, dan air. Lalu, mulai akhir abad ke-18,
+        mesin uap membuka simpanan energi yang luar biasa: <strong>batu bara</strong>, kemudian minyak bumi dan gas. Semuanya
+        adalah sisa tumbuhan dan makhluk laut yang menyimpan cahaya Matahari selama jutaan tahun.
+      </p>
+    </div>
+    <div class="wrap"><div class="panel gewrap reveal"><GrafikEnergi /></div></div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Tubuhmu membakar sekitar 100 watt dari makanan. Rata-rata manusia hari ini memakai energi sekitar
+        <strong>2.400 watt</strong>, siang dan malam: untuk lampu, kendaraan, pabrik, dan makanan yang sampai ke piringmu.
+        Seolah-olah setiap orang dibantu dua puluhan tubuh manusia yang bekerja tanpa henti.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: percepatan -->
+  <section class="cepat">
+    <div class="narrow prose reveal">
+      <h2>Semuanya melaju</h2>
+      <p>
+        Energi murah, mesin, dan ilmu pengetahuan yang menumpuk membuat pembelajaran kolektif melaju lebih cepat dari
+        sebelumnya. Bandingkan dunia tahun 1800 dengan hari ini.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel bd reveal">
+        <div class="bd-tog" role="group" aria-label="Pilih masa">
+          <button type="button" data-m="d" aria-pressed="true">Tahun 1800</button>
+          <button type="button" data-m="k" aria-pressed="false">Hari ini</button>
+        </div>
+        <ul class="bd-list">
+          {banding.map((b) => <li><span>{b.n}</span><strong data-d={b.d} data-k={b.k}>{b.d}</strong></li>)}
+        </ul>
+        <p class="muted tiny">Angka dunia, dibulatkan. 1800: perkiraan HYDE, Gapminder, dan Smil lewat Our World in Data; CO₂ pra-industri dari inti es. Hari ini: 2023, kecuali CO₂ (2025, NOAA).</p>
+      </div>
+      <div class="panel gpwrap reveal">
+        <GrafikPopulasi uid="g8" dari={1700} sampai={2023} penanda={[{ tahun: 1800, label: '1 miliar' }, { tahun: 1945, label: 'Indonesia merdeka' }]} />
+      </div>
+    </div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Tetapi percepatan ini punya harga. Hampir semua energi itu masih berasal dari pembakaran bahan bakar fosil, yang
+        melepas karbon dioksida. Kadar CO₂ di udara kini sekitar <strong>427 ppm</strong>, lebih tinggi dari kapan pun dalam
+        setidaknya dua juta tahun. Tahun 2024 menjadi tahun terpanas yang pernah tercatat, sekitar 1,55 °C di atas masa
+        sebelum industri. Untuk pertama kalinya, satu spesies mengubah iklim seluruh planet. Sebagian ilmuwan menyebut masa ini
+        <strong>Antroposen</strong>: zaman manusia.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: internet -->
+  <section class="internet">
+    <div class="narrow prose reveal">
+      <span class="eyebrow">Pembelajaran kolektif secepat cahaya</span>
+      <h2>Dari "lo" ke enam miliar orang</h2>
+      <p>
+        Selama ribuan tahun, pengetahuan berpindah secepat kaki, kuda, atau kapal. Tulisan membuatnya awet, mesin cetak
+        membuatnya berlipat ganda, tetapi kecepatannya tetap secepat kendaraan yang membawanya. Pada 1960-an, para ilmuwan
+        membayangkan cara baru: memecah pesan menjadi potongan-potongan kecil, atau <strong>paket</strong>, yang masing-masing
+        mencari jalannya sendiri lalu disusun kembali di tujuan.
+      </p>
+      <p>
+        Pada malam 29 Oktober 1969, seorang mahasiswa di UCLA mencoba mengirim kata "login" ke komputer di Stanford Research
+        Institute lewat jaringan baru bernama ARPANET. Baru huruf L dan O yang sampai, lalu sistemnya macet. Pesan pertama itu,
+        tanpa sengaja, berbunyi <strong>"lo"</strong>. Jaringan-jaringan lain bermunculan, dan pada 1 Januari 1983 ARPANET
+        beralih ke <strong>TCP/IP</strong>, aturan bersama yang masih dipakai internet sampai hari ini. Pada Maret 1989, Tim
+        Berners-Lee di CERN, laboratorium fisika di Swiss, mengusulkan cara menautkan dokumen satu sama lain: <strong>World
+        Wide Web</strong>. Akhir 1990, server web pertama menyala, dan pada 30 April 1993 CERN membebaskan perangkat lunaknya
+        untuk dipakai siapa saja.
+      </p>
+      <p>
+        Indonesia sudah lebih dulu menyiapkan jalannya. Pada 8 Juli 1976, satelit <strong>Palapa A1</strong> diluncurkan,
+        menjadikan Indonesia negara ketiga di dunia yang mengoperasikan sistem komunikasi satelit domestik. Pada 1994,
+        IndoNet mulai melayani sebagai penyedia internet komersial pertama di Indonesia. Tetapi hampir semua lalu lintas
+        internet antarbenua hari ini tidak lewat satelit. Ia mengalir lewat <strong>kabel serat optik di dasar laut</strong>,
+        termasuk yang melintasi perairan Nusantara.
+      </p>
+      <p>
+        Lalu internet masuk ke saku. Pada 2007, iPhone diperkenalkan, dan ponsel pintar segera menyebar ke seluruh dunia.
+        Pada 2025, sekitar <strong>6 miliar orang</strong>, tiga perempat penduduk dunia, memakai internet, dan 82% orang
+        berusia 10 tahun ke atas memiliki ponsel. Di Indonesia, survei APJII 2026 mencatat sekitar
+        <strong>235 juta pengguna</strong>, atau 81,7% penduduk.
+      </p>
+      <p>
+        Tetapi sekitar 2,2 miliar orang masih belum terhubung. Dan informasi yang melaju cepat tidak selalu benar. Sebuah
+        penelitian atas data Twitter 2006–2017 menemukan kabar bohong menyebar lebih jauh dan lebih cepat daripada kabar yang
+        benar: untuk menjangkau 1.500 orang, kabar benar butuh waktu sekitar enam kali lebih lama.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: masa depan -->
+  <section class="depan">
+    <div class="narrow prose reveal">
+      <h2>Ambang berikutnya belum ditulis</h2>
+      <p>
+        Para ilmuwan iklim menyusun beberapa kemungkinan masa depan, tergantung pada pilihan manusia. Pilih satu jalur dan
+        lihat perkiraan akibatnya pada akhir abad ini, saat sebagian dari kalian mungkin masih hidup.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel ssp reveal">
+        <div class="ssp-btns" role="group" aria-label="Skenario">
+          {skenario.map((s, i) => <button type="button" data-i={i} aria-pressed={i === 2 ? 'true' : 'false'}>{s.n}</button>)}
+        </div>
+        <div class="ssp-body">
+          <div class="term" aria-hidden="true">
+            <div class="term-tube"><div class="term-fill"></div>{[1, 2, 3, 4, 5].map((v) => <span class="term-t" style={`bottom:${(v / 6) * 100}%`}>{v} °C</span>)}</div>
+            <div class="term-bulb"></div>
+          </div>
+          <div class="ssp-info" aria-live="polite">
+            {skenario.map((s, i) => (
+              <div data-i={i} hidden={i !== 2}>
+                <p class="ssp-k muted">{s.k}</p>
+                <p class="ssp-v"><strong>+{s.s.toLocaleString('id-ID')} °C</strong> <span class="muted">(kisaran {s.sr} °C)</span></p>
+                <p>{s.isi}</p>
+                <p>Muka laut rata-rata dunia naik sekitar <strong>{Math.round(s.l[0] * 100)}–{Math.round(s.l[1] * 100)} cm</strong> pada 2100.</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p class="muted tiny">Pemanasan rata-rata 2081–2100 dibanding 1850–1900, dan kenaikan muka laut 2100 dibanding 1995–2014 (kisaran "kemungkinan"), menurut IPCC AR6 (2021).</p>
+      </div>
+    </div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Bagi negeri kepulauan dengan ribuan kilometer garis pantai, angka-angka ini sangat nyata. Di beberapa bagian Jakarta
+        Utara, tanah bahkan turun belasan sentimeter per tahun karena air tanah dipompa terus-menerus, jauh lebih cepat
+        daripada naiknya laut. Tetapi pembelajaran kolektif yang menciptakan masalah ini juga alat terbaik kita untuk
+        menyelesaikannya: listrik dari surya dan angin kini termasuk yang termurah dalam sejarah, dan bagiannya tumbuh paling
+        cepat di grafik energi di atas.
+      </p>
+    </div>
+  </section>
+
+  <!-- BUKTI -->
+  <section class="bukti">
+    <div class="narrow reveal">
+      <span class="eyebrow">Bagaimana kita tahu?</span>
+      <h2>Membaca masa kini dengan angka</h2>
+    </div>
+    <div class="wrap three">
+      <div class="panel reveal">
+        <span class="n">1</span>
+        <h3>Arsip dan sensus</h3>
+        <p>Catatan pelabuhan, pajak, dan sensus memberi angka perdagangan dan penduduk. Untuk masa sebelum ada sensus, para ahli menyusun perkiraan dari banyak sumber, sehingga angkanya makin kasar makin jauh ke belakang.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">2</span>
+        <h3>Gelembung udara di es</h3>
+        <p>Es di Antartika menyimpan gelembung udara dari ratusan ribu tahun lalu. Sejak 1958, udara juga diukur langsung di Mauna Loa, Hawaii. Keduanya menunjukkan CO₂ naik tajam sejak revolusi industri.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">3</span>
+        <h3>Satelit</h3>
+        <p>Satelit mengukur suhu, es kutub, tinggi muka laut, dan bahkan turunnya tanah di kota-kota seperti Jakarta, sampai ketelitian milimeter.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATAS -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <dl class="open">
+        <div><dt>Jalur mana yang akan kita pilih?</dt><dd>Ilmu iklim bisa memperkirakan akibat setiap jalur. Jalur mana yang terjadi tergantung pada keputusan politik, ekonomi, dan teknologi yang belum diambil.</dd></div>
+        <div><dt>Seberapa cepat lapisan es kutub mencair?</dt><dd>Lapisan es Antartika dan Greenland adalah ketidakpastian terbesar dalam perkiraan kenaikan muka laut. Kemungkinan terburuknya belum bisa disingkirkan.</dd></div>
+        <div><dt>Seperti apa ambang berikutnya?</dt><dd>Kecerdasan buatan, rekayasa genetika, dan perjalanan ke planet lain sering disebut sebagai calon ambang baru. Tidak ada yang tahu pasti. Kondisi Goldilocks-nya sedang kita ciptakan sendiri.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOKAL -->
+  <section class="lokal">
+    <div class="wrap">
+      <div class="narrow reveal" style="margin-bottom:28px">
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Kepulauan Rempah di pusat dunia</h2>
+        <p class="lead">
+          Selama berabad-abad, pala dan cengkih hanya tumbuh di segelintir pulau di Maluku. Pulau-pulau kecil itu ikut
+          menarik kapal-kapal dari seluruh dunia dan melahirkan jaringan dagang global.
+        </p>
+      </div>
+      <div class="panel reveal">
+        <PetaNusantara situs={situs} uid="p8" label="Peta Kepulauan Rempah dan Batavia" />
+      </div>
+      <div class="two">
+        <div class="panel reveal">
+          <span class="yr">1667</span>
+          <h3>Pulau Run dan Manhattan</h3>
+          <p>
+            Inggris dan Belanda sama-sama menginginkan pala Banda. Setelah perang, dalam Perjanjian Breda 1667, keduanya
+            sepakat mempertahankan apa yang sudah dikuasai: Inggris tetap memegang Manhattan, yang baru direbutnya dari
+            Belanda dan dinamai New York, sedangkan Belanda mendapat Pulau Run.
+          </p>
+          <p>Saat itu, pulau pala sekecil Run dianggap begitu menguntungkan sehingga layak diperebutkan sampai ke meja perundingan.</p>
+        </div>
+        <div class="panel reveal banda">
+          <span class="yr">1621</span>
+          <h3>Harga sebuah monopoli</h3>
+          <p>
+            Untuk menguasai pala sepenuhnya, VOC di bawah Jan Pieterszoon Coen menaklukkan Banda pada 1621. Sebelumnya,
+            Banda dihuni sekitar 13.000–15.000 orang. Sesudahnya, diperkirakan hanya sekitar seribu orang Banda yang bertahan di
+            kepulauan itu; sisanya dibunuh, diusir, diperbudak, atau melarikan diri. Kebun pala lalu dikerjakan oleh orang-orang
+            yang diperbudak.
+          </p>
+          <p>
+            Monopoli itu mulai runtuh setelah orang Prancis di bawah Pierre Poivre mencuri bibit cengkih dan pala pada 1770 lalu
+            menanamnya di Mauritius. Dunia yang menyatu membawa kekayaan, tetapi juga penaklukan dan penderitaan. Keduanya
+            bagian dari kisah kita.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKAS -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 8 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Satu jaringan dunia, energi dari bahan bakar fosil, dan ledakan pengetahuan. Manusia menjadi kekuatan yang mengubah planet.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks.map((g, i) => (i ? g.toLowerCase() : g)).join(', ')}.</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Kamu hidup di masa paling cepat berubah dalam sejarah manusia. Pilihan generasimu akan ikut menentukan ambang berikutnya.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <Kuis items={kuis} />
+
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="eyebrow">Akhir dari delapan ambang, awal dari yang berikutnya</p>
+      <p class="serif closing">
+        Selama 13,8 miliar tahun, alam semesta tidak tahu dirinya ada. Lalu bintang menempa atom, atom menjadi sel, sel
+        menjadi manusia yang saling bercerita. Kini alam semesta bisa bertanya tentang dirinya sendiri, lewat kamu. Ambang
+        berikutnya akan ditulis oleh generasimu.
+      </p>
+      <Share text="Pala dari Banda ikut menentukan siapa yang memiliki Manhattan. Ini kisah Revolusi Modern:" />
+      <nav class="pn" aria-label="Ambang lain">
+        <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>
+        <a class="panel" href="/#ambang" style="text-align:right"><span class="muted">Kembali →</span><strong>Delapan Ambang</strong></a>
+      </nav>
+    </div>
+  </section>
+
+  <Sumber items={sumber} draft />
+  <Komunitas />
+</Base>
+
+<script define:vars={{ suhu: skenario.map((s) => s.s) }}>
+  // ---------- 1800 vs hari ini ----------
+  const tog = document.querySelectorAll('.bd-tog button');
+  const vals = document.querySelectorAll('.bd-list strong');
+  tog.forEach((b) => b.addEventListener('click', () => {
+    tog.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    vals.forEach((v) => {
+      v.classList.remove('pop'); void v.offsetWidth;
+      v.textContent = v.dataset[b.dataset.m];
+      v.classList.add('pop');
+    });
+    document.querySelector('.bd').classList.toggle('now', b.dataset.m === 'k');
+  }));
+  // ---------- skenario ----------
+  const sb = document.querySelectorAll('.ssp-btns button');
+  const si = document.querySelectorAll('.ssp-info > div');
+  const fill = document.querySelector('.term-fill');
+  function ssp(i) {
+    sb.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+    si.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+    fill.style.height = `${(suhu[i] / 6) * 100}%`;
+    fill.style.background = suhu[i] < 2 ? '#ffd166' : suhu[i] < 3 ? '#ffb36b' : suhu[i] < 4 ? '#ff8a5a' : '#ff5a5a';
+  }
+  sb.forEach((b) => b.addEventListener('click', () => ssp(Number(b.dataset.i))));
+  ssp(2);
+</script>
+
+<style>
+  .pdwrap, .gewrap { max-width: 1000px; margin: 32px auto; }
+  .pdwrap h3 { margin-bottom: 14px; }
+  .bd { max-width: 1000px; margin: 32px auto 18px; }
+  .gpwrap { max-width: 1000px; margin: 0 auto 32px; }
+  .bd-tog { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
+  .bd-tog button { font: inherit; font-size: 0.92rem; padding: 7px 16px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+  .bd-tog button[aria-pressed='true'] { background: var(--accent); color: #0b0d1c; font-weight: 600; }
+  .bd-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 2px; }
+  .bd-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .bd-list span { color: var(--ink-2); }
+  .bd-list strong { font-family: var(--font-display); font-size: clamp(1.2rem, 3.6vw, 1.7rem); color: var(--ink); white-space: nowrap; }
+  .bd.now .bd-list strong { color: var(--accent); }
+  .bd-list strong.pop { animation: pop 0.45s ease-out; }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+
+  .ssp { max-width: 1000px; margin: 32px auto; }
+  .ssp-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ssp-btns button { font: inherit; font-size: 0.88rem; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; }
+  .ssp-btns button[aria-pressed='true'] { background: var(--accent); color: #0b0d1c; border-color: var(--accent); font-weight: 600; }
+  .ssp-body { display: grid; grid-template-columns: 110px 1fr; gap: 28px; align-items: center; margin-top: 22px; }
+  .term { position: relative; height: 240px; width: 70px; margin: 0 auto; }
+  .term-tube { position: absolute; left: 22px; bottom: 30px; width: 26px; height: 200px; border-radius: 13px 13px 0 0; background: rgba(255,255,255,.06); border: 1px solid var(--line); overflow: visible; }
+  .term-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 13px 13px 0 0; transition: height 0.8s cubic-bezier(.3,.7,.2,1), background 0.6s; }
+  .term-t { position: absolute; left: 34px; font-size: 0.72rem; color: var(--ink-3); transform: translateY(50%); white-space: nowrap; }
+  .term-bulb { position: absolute; left: 13px; bottom: 0; width: 44px; height: 44px; border-radius: 50%; background: #ff8a5a; }
+  .ssp-k { margin: 0; font-size: 0.8rem; letter-spacing: 0.08em; }
+  .ssp-v { margin: 2px 0 8px; }
+  .ssp-v strong { font-family: var(--font-display); font-size: clamp(2.2rem, 7vw, 3.2rem); color: var(--accent); line-height: 1; }
+  .ssp-info p { color: var(--ink-2); margin-bottom: 6px; }
+  .ssp-info p strong { color: var(--ink); }
+  .ssp-info .ssp-v strong { color: var(--accent); }
+
+  .lokal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 820px) { .lokal .two { grid-template-columns: 1fr; } }
+  .lokal .two p { color: var(--ink-2); margin: 0 0 0.8em; }
+  .lokal .two h3 { margin-top: 8px; }
+  .yr { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 9vw, 4.6rem); line-height: 1; color: var(--accent); display: block; }
+  .banda .yr { color: #ff8a7a; }
+</style>

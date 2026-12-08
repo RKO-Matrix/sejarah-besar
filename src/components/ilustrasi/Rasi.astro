@@ -1,0 +1,69 @@
+---
+// Peta rasi bintang dari koordinat sebenarnya (RA dalam jam, Dec dalam derajat, J2000).
+// Proyeksi sederhana: utara di atas, timur di kiri, seperti langit yang dilihat sambil menghadap ke selatan saat rasi berada di titik tertinggi.
+export type Bintang = { n: string; ra: number; dec: number; mag: number; warna?: string; label?: string; lx?: number; ly?: number; anchor?: 'start' | 'middle' | 'end' };
+interface Props {
+  bintang: Bintang[];
+  garis?: [number, number][];
+  judul: string;
+  W?: number;
+  H?: number;
+  panah?: { dari: number; ke: number; label: string; panjang?: number };
+  keterangan?: string;
+  uid: string;
+  padB?: number;
+}
+const { bintang, garis = [], judul, W = 800, H = 360, panah, keterangan, uid, padB } = Astro.props;
+const dec0 = bintang.reduce((s, b) => s + b.dec, 0) / bintang.length;
+const ra0 = bintang.reduce((s, b) => s + b.ra, 0) / bintang.length;
+const k = Math.cos((dec0 * Math.PI) / 180);
+const raw = bintang.map((b) => ({ x: (ra0 - b.ra) * 15 * k, y: dec0 - b.dec }));
+const xs = raw.map((p) => p.x), ys = raw.map((p) => p.y);
+const PAD = 70, PB = padB ?? PAD;
+const s = Math.min((W - PAD * 2) / (Math.max(...xs) - Math.min(...xs) || 1), (H - PAD - PB) / (Math.max(...ys) - Math.min(...ys) || 1));
+const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+const pts = bintang.map((b, i) => ({ ...b, x: W / 2 + (raw[i].x - cx) * s, y: PAD + (H - PAD - PB) / 2 + (raw[i].y - cy) * s, r: Math.max(2.2, 7.5 - b.mag * 1.9) }));
+let arrow: { x1: number; y1: number; x2: number; y2: number; tx: number; ty: number } | null = null;
+if (panah) {
+  const a = pts[panah.dari], b = pts[panah.ke];
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), len = panah.panjang ?? 110;
+  arrow = { x1: b.x + (dx / L) * 14, y1: b.y + (dy / L) * 14, x2: b.x + (dx / L) * len, y2: b.y + (dy / L) * len, tx: b.x + (dx / L) * (len + 14), ty: b.y + (dy / L) * (len + 14) };
+}
+// Bintang latar yang tetap (bukan data), sekadar suasana.
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const latar = Array.from({ length: 90 }, () => ({ x: rnd() * W, y: rnd() * H, r: rnd() * 0.9 + 0.2, o: rnd() * 0.5 + 0.15 }));
+---
+<figure class="rasi">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={judul}>
+    <defs>
+      <radialGradient id={`${uid}-bg`} cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#0d1330" /><stop offset="1" stop-color="#05060d" /></radialGradient>
+      <filter id={`${uid}-glow`} x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" /></filter>
+      <marker id={`${uid}-ah`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7ee0a1" /></marker>
+    </defs>
+    <rect width={W} height={H} rx="16" fill={`url(#${uid}-bg)`} />
+    {latar.map((b) => <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={b.r.toFixed(2)} fill="#cfd6ff" opacity={b.o.toFixed(2)} />)}
+    {garis.map(([i, j]) => <line x1={pts[i].x} y1={pts[i].y} x2={pts[j].x} y2={pts[j].y} stroke="#7c82a3" stroke-width="1.2" opacity="0.55" />)}
+    {arrow && (
+      <g>
+        <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} stroke="#7ee0a1" stroke-width="1.6" stroke-dasharray="5 5" marker-end={`url(#${uid}-ah)`} />
+        <text x={arrow.tx} y={arrow.ty + 4} fill="#7ee0a1" font-size="14" text-anchor="middle" class="lbl" style="fill:#7ee0a1">{panah!.label}</text>
+      </g>
+    )}
+    {pts.map((p) => (
+      <g>
+        <circle cx={p.x} cy={p.y} r={p.r * 2.2} fill={p.warna ?? '#dfe6ff'} opacity="0.35" filter={`url(#${uid}-glow)`} />
+        <circle cx={p.x} cy={p.y} r={p.r} fill={p.warna ?? '#eef2ff'} />
+        {p.label && <text x={p.x + (p.lx ?? 0)} y={p.y + (p.ly ?? -16)} text-anchor={p.anchor ?? 'middle'} class="lbl">{p.label}</text>}
+      </g>
+    ))}
+  </svg>
+  {keterangan && <figcaption class="muted">{keterangan}</figcaption>}
+</figure>
+<style>
+  .rasi { margin: 0; }
+  .rasi svg { width: 100%; height: auto; display: block; }
+  .rasi .lbl { fill: #cfd6ff; font-size: 14px; font-family: var(--font-body); paint-order: stroke; stroke: #05060d; stroke-width: 4px; }
+  .rasi figcaption { font-size: 0.8rem; margin-top: 10px; }
+  @media (max-width: 640px) { .rasi .lbl { font-size: 20px; } }
+</style>

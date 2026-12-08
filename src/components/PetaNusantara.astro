@@ -1,0 +1,98 @@
+---
+// Peta Nusantara (data daratan Natural Earth 1:50m via world-atlas), digambar saat build.
+// Titik bisa diketuk untuk membaca keterangan.
+import { geoMercator, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import land50 from 'world-atlas/land-50m.json';
+
+export type Situs = { id: string; nama: string; lon: number; lat: number; warna?: string; isi: string; dx?: number; dy?: number; anchor?: 'start' | 'end' };
+interface Props { situs: Situs[]; garisWallace?: boolean; label?: string; uid?: string; palung?: [number, number][]; palungLabel?: { lon: number; lat: number; teks: string }; gunung?: [number, number][] }
+const { situs, garisWallace = false, label = 'Peta Nusantara', uid = 'peta', palung, palungLabel, gunung = [] } = Astro.props;
+
+const W = 960, H = 400;
+const bbox = { type: 'Feature', geometry: { type: 'MultiPoint', coordinates: [[94.5, 6.5], [141.5, -11.2]] } } as any;
+const proj = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], bbox).clipExtent([[0, 0], [W, H]]);
+const path = geoPath(proj);
+const landPath = path(feature(land50 as any, (land50 as any).objects.land) as any) ?? '';
+const toXY = (p: [number, number]) => proj(p)!.map((v) => v.toFixed(1)).join(',');
+// Palung (batas lempeng, perkiraan) dan gunung api (segitiga kecil, bukan untuk diketuk).
+const palungPath = palung ? 'M' + palung.map(toXY).join(' L') : null;
+const palungXY = palungLabel ? proj([palungLabel.lon, palungLabel.lat])! : null;
+const gunungXY = gunung.map((g) => proj(g)!);
+const pts = situs.map((s) => { const [x, y] = proj([s.lon, s.lat])!; return { ...s, x, y }; });
+// Garis Wallace (perkiraan): Selat Lombok → Selat Makassar → selatan Mindanao.
+const wallace = garisWallace
+  ? 'M' + [[115.75, -9.4], [115.8, -8.2], [117.2, -6.4], [117.9, -3.5], [118.7, -0.5], [119.6, 2.5], [121.5, 5.5], [124, 7]].map((p) => proj(p as [number, number])!.map((v) => v.toFixed(1)).join(',')).join(' L')
+  : null;
+---
+<figure class="peta" data-peta={uid}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <defs>
+      <radialGradient id={`${uid}-sea`} cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#101633" /><stop offset="1" stop-color="#070914" /></radialGradient>
+    </defs>
+    <rect width={W} height={H} rx="16" fill={`url(#${uid}-sea)`} />
+    <path d={landPath} fill="#1d2440" stroke="#3a4575" stroke-width="0.7" />
+    {wallace && (
+      <g class="wl">
+        <path d={wallace} fill="none" stroke="#7ee0a1" stroke-width="1.6" stroke-dasharray="6 5" opacity="0.8" />
+        <text x={proj([117.6, -1.6])![0] - 12} y={proj([117.6, -1.6])![1]} text-anchor="end" fill="#7ee0a1" font-size="14">Garis Wallace</text>
+      </g>
+    )}
+    {palungPath && (
+      <g class="pl">
+        <path d={palungPath} fill="none" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="10 6" opacity="0.85" />
+        {palungXY && <text x={palungXY[0]} y={palungXY[1]} fill="#ff8a7a" font-size="14" text-anchor="middle">{palungLabel!.teks}</text>}
+      </g>
+    )}
+    {gunungXY.map(([x, y]) => <path class="gn" d={`M${(x - 4).toFixed(1)},${(y + 3.5).toFixed(1)} L${x.toFixed(1)},${(y - 4).toFixed(1)} L${(x + 4).toFixed(1)},${(y + 3.5).toFixed(1)} Z`} />)}
+    {pts.map((p, i) => (
+      <g class="pt" data-i={i} tabindex="0" role="button" aria-label={p.nama} style={`--c:${p.warna ?? 'var(--accent)'}`}>
+        <circle cx={p.x} cy={p.y} r="16" fill="transparent" />
+        <circle class="halo" cx={p.x} cy={p.y} r="9" />
+        <circle class="core" cx={p.x} cy={p.y} r="4.5" />
+        <text x={p.x + (p.dx ?? 12)} y={p.y + (p.dy ?? 4)} text-anchor={p.anchor ?? 'start'}>{p.nama}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption class="peta-info" aria-live="polite">
+    {pts.map((p, i) => (
+      <div data-i={i} hidden={i !== 0}>
+        <strong style={`color:${p.warna ?? 'var(--accent)'}`}>{p.nama}</strong>
+        <p>{p.isi}</p>
+      </div>
+    ))}
+    <span class="hint muted">Ketuk titik di peta untuk membaca.</span>
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.peta').forEach((fig) => {
+    const pts = fig.querySelectorAll<SVGGElement>('.pt');
+    const infos = fig.querySelectorAll<HTMLElement>('.peta-info > div');
+    const pick = (i: number) => {
+      pts.forEach((p) => p.classList.toggle('on', Number(p.dataset.i) === i));
+      infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+    };
+    pts.forEach((p) => {
+      p.addEventListener('click', () => pick(Number(p.dataset.i)));
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(Number(p.dataset.i)); } });
+    });
+    pick(0);
+  });
+</script>
+
+<style>
+  .peta { margin: 0; }
+  .peta svg { width: 100%; height: auto; display: block; }
+  .pt { cursor: pointer; outline: none; }
+  .gn { fill: #ffb36b; opacity: 0.75; }
+  .pt .core { fill: var(--c); }
+  .pt .halo { fill: var(--c); opacity: 0.18; transition: r 0.3s, opacity 0.3s; }
+  .pt.on .halo, .pt:focus-visible .halo { r: 14; opacity: 0.35; }
+  .pt text { fill: #cfd6ff; font-size: 14px; font-family: var(--font-body); paint-order: stroke; stroke: #070914; stroke-width: 4px; }
+  .pt.on text { fill: #fff; font-weight: 600; }
+  @media (max-width: 640px) { .pt text { font-size: 22px; } .wl text, .pl text { font-size: 20px; } }
+  .peta-info { margin-top: 14px; min-height: 120px; }
+  .peta-info p { margin: 4px 0 0; color: var(--ink-2); }
+  .hint { display: block; font-size: 0.8rem; margin-top: 8px; }
+</style>

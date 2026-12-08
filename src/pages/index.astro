@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import KalenderKosmik from '../components/KalenderKosmik.astro';
+import Komunitas from '../components/Komunitas.astro';
+import { AMBANG } from '../data/ambang';
+---
+<Base>
+  <section class="hero">
+    <div class="orb" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <span class="eyebrow">13,8 miliar tahun · satu cerita</span>
+      <h1>Kamu adalah bagian dari kisah terpanjang yang pernah ada.</h1>
+      <p class="lead">
+        Dari Big Bang, bintang pertama, lahirnya Bumi, hingga kamu yang sedang membaca ini. Sejarah Besar menceritakan
+        alam semesta dalam Bahasa Indonesia, berbasis sains, dan dekat dengan Nusantara.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="/ambang/big-bang">Mulai dari awal →</a>
+        <a class="btn btn-ghost" href="#ambang">Lihat delapan ambang</a>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#turn" aria-label="Gulir ke bawah"><span></span></a>
+  </section>
+
+  <section id="turn" class="turn">
+    <div class="narrow">
+      <p class="big reveal">Inti hidrogen di tubuhmu terbentuk dalam detik-detik pertama alam semesta.</p>
+      <p class="big reveal">Kalsium di gigimu dan besi di darahmu ditempa oleh bintang-bintang yang sudah lama mati.</p>
+      <p class="big reveal">Atom-atom itu kini tersusun menjadi sesuatu yang bisa bertanya: <em class="serif">"dari mana aku berasal?"</em></p>
+      <figure class="quote reveal">
+        <blockquote class="serif">"Kita adalah cara bagi kosmos untuk mengenal dirinya sendiri."</blockquote>
+        <figcaption>Carl Sagan, <cite>Cosmos</cite> (1980)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="ambang" class="ambang">
+    <div class="wrap">
+      <div class="narrow reveal" style="text-align:center;margin-bottom:56px">
+        <span class="eyebrow">Delapan Ambang</span>
+        <h2>Delapan kali alam semesta melompat menjadi lebih rumit.</h2>
+        <p class="lead">
+          Setiap ambang terjadi ketika kondisinya "pas", tidak terlalu panas, tidak terlalu dingin. Para ilmuwan
+          menyebutnya <strong>kondisi Goldilocks</strong>.
+        </p>
+      </div>
+
+      <ol class="track">
+        {AMBANG.map((a) => (
+          <li class="reveal" style={`--c:${a.warna}`}>
+            <a href={`/ambang/${a.slug}`} class="card">
+              <span class="num">{a.n}</span>
+              <div class="body">
+                <div class="meta">
+                  <span>{a.kapan}</span>
+                  {a.status === 'terbit' ? <span class="badge live">Baca sekarang</span> : <span class="badge">Segera</span>}
+                </div>
+                <h3>{a.judul}</h3>
+                <p>{a.hook}</p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <KalenderKosmik />
+
+  <section class="cara">
+    <div class="wrap">
+      <div class="narrow reveal" style="text-align:center;margin-bottom:48px">
+        <span class="eyebrow">Cara kami bercerita</span>
+        <h2>Bikin kagum, tanpa mengarang.</h2>
+      </div>
+      <div class="three">
+        <div class="panel reveal">
+          <h3>Berbasis bukti</h3>
+          <p>Setiap angka dan klaim punya sumber ilmiah yang bisa kamu periksa sendiri. Daftar sumber ada di setiap halaman.</p>
+        </div>
+        <div class="panel reveal">
+          <h3>Jujur soal batas</h3>
+          <p>Sains masih terus berjalan. Kami memisahkan yang sudah kuat buktinya, yang masih dugaan, dan yang belum diketahui.</p>
+        </div>
+        <div class="panel reveal">
+          <h3>Dekat dengan kita</h3>
+          <p>Gunung api, lukisan gua Sulawesi, rempah Maluku: kisah alam semesta juga kisah Nusantara.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Komunitas />
+</Base>
+
+<style>
+  .hero { min-height: calc(100svh - 60px); display: grid; align-items: center; position: relative; overflow: hidden; padding: 40px 0 100px; }
+  .hero-inner { position: relative; z-index: 1; max-width: 900px; }
+  .hero h1 { margin-bottom: 0.4em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .orb {
+    position: absolute; right: -18vmax; top: 50%; width: 70vmax; height: 70vmax; transform: translateY(-50%);
+    background: radial-gradient(circle, rgba(255, 244, 214, 0.9) 0, rgba(245, 210, 122, 0.45) 6%, rgba(255, 138, 122, 0.18) 22%, rgba(111, 90, 255, 0.08) 42%, transparent 62%);
+    filter: blur(6px); animation: breathe 9s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { transform: translateY(-50%) scale(1.06); opacity: 0.85; } }
+  @media (max-width: 720px) { .orb { right: -40vmax; top: 30%; opacity: 0.7; } }
+  @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+  .scroll-cue { position: absolute; left: 50%; bottom: 28px; width: 26px; height: 42px; margin-left: -13px; border: 1.5px solid var(--ink-3); border-radius: 14px; }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: var(--ink-2); border-radius: 2px; animation: cue 1.8s infinite; }
+  @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+  .turn .big { font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.25; letter-spacing: -0.015em; margin-bottom: 1.6em; }
+  .turn .big em { color: var(--gold); }
+  .quote { margin: 64px 0 0; padding-left: 22px; border-left: 2px solid var(--gold); }
+  .quote blockquote { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.35; }
+  .quote figcaption { color: var(--ink-3); margin-top: 10px; font-size: 0.92rem; }
+
+  .track { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; display: grid; gap: 14px; position: relative; }
+  .track::before { content: ''; position: absolute; left: 31px; top: 20px; bottom: 20px; width: 1px; background: linear-gradient(var(--gold), #c9a2ff 70%, #6fe3e1); opacity: 0.4; }
+  .card {
+    display: grid; grid-template-columns: 64px 1fr 24px; gap: 18px; align-items: center;
+    padding: 18px 22px 18px 0; text-decoration: none; color: var(--ink);
+    border-radius: var(--radius); border: 1px solid transparent; transition: background 0.25s, border-color 0.25s;
+  }
+  .card:hover { background: var(--panel); border-color: var(--line); }
+  .num {
+    width: 64px; height: 64px; display: grid; place-items: center; position: relative;
+    font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; color: #0b0d1c;
+  }
+  .num::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 24px var(--c); z-index: -1; }
+  .card h3 { margin: 2px 0 4px; font-size: clamp(1.25rem, 2.6vw, 1.6rem); }
+  .card p { margin: 0; color: var(--ink-2); }
+  .meta { display: flex; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--c); flex-wrap: wrap; }
+  .badge { font-size: 0.72rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-3); }
+  .badge.live { border-color: var(--c); color: var(--c); }
+  .arrow { color: var(--ink-3); transition: transform 0.25s, color 0.25s; }
+  .card:hover .arrow { transform: translateX(4px); color: var(--c); }
+
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three p { color: var(--ink-2); margin: 0; }
+</style>

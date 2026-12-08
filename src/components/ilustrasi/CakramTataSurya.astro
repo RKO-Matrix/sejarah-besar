@@ -1,0 +1,76 @@
+---
+// Cakram protoplanet di sekitar Matahari muda (bergaya, tidak berskala).
+// Bagian dalam berputar lebih cepat dari bagian luar, seperti orbit planet.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const band = (n: number, r0: number, r1: number, warna: string[]) =>
+  Array.from({ length: n }, () => {
+    const r = r0 + rnd() * (r1 - r0), th = rnd() * Math.PI * 2;
+    return { x: r * Math.cos(th), y: r * Math.sin(th), s: 1.4 + rnd() * 2.2, c: warna[Math.floor(rnd() * warna.length)], o: 0.5 + rnd() * 0.5 };
+  });
+const RX = 370, K = 0.33, FROST = 150, JUP = 196;
+const dalam = band(90, 34, FROST - 8, ['#c89a6a', '#a8876a', '#e0b483', '#8f7b6b']);
+const tengah = band(120, FROST + 8, 270, ['#d8ecff', '#a9cdf5', '#c89a6a', '#eef6ff']);
+const luar = band(120, 270, RX - 6, ['#bcd8ff', '#8fb6e8', '#e6f1ff']);
+---
+<figure class="cakram">
+  <svg viewBox="0 0 800 380" role="img" aria-label="Cakram gas dan debu di sekitar Matahari muda. Di dalam garis salju, butiran batuan dan logam; di luar, butiran es dan batuan. Jupiter tumbuh di luar garis salju.">
+    <defs>
+      <radialGradient id="ck-disk" cx="0" cy="0" r={RX} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ffcf7a" stop-opacity="0.55" />
+        <stop offset="0.4" stop-color="#c77a4e" stop-opacity="0.32" />
+        <stop offset="0.75" stop-color="#4a5d9c" stop-opacity="0.25" />
+        <stop offset="1" stop-color="#26306a" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="ck-sun"><stop offset="0" stop-color="#fffbe6" /><stop offset="0.45" stop-color="#ffd166" /><stop offset="1" stop-color="#ff9f43" stop-opacity="0" /></radialGradient>
+      <radialGradient id="ck-jup" cx="0.35" cy="0.35"><stop offset="0" stop-color="#f3d6a8" /><stop offset="1" stop-color="#a86f45" /></radialGradient>
+    </defs>
+    <rect width="800" height="380" rx="16" fill="#05060f" />
+    <g transform="translate(400 172)">
+      <g transform={`scale(1 ${K})`}>
+        <circle r={RX} fill="url(#ck-disk)" />
+        <circle r={JUP} fill="none" stroke="#05060f" stroke-opacity="0.55" stroke-width="22" />
+        <g class="spin s1">{dalam.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.s.toFixed(1)} fill={p.c} opacity={p.o.toFixed(2)} />)}</g>
+        <g class="spin s2">{tengah.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.s.toFixed(1)} fill={p.c} opacity={p.o.toFixed(2)} />)}</g>
+        <g class="spin s3">{luar.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.s.toFixed(1)} fill={p.c} opacity={p.o.toFixed(2)} />)}</g>
+        <circle r={FROST} fill="none" stroke="#9fe3ff" stroke-width="3" stroke-dasharray="10 9" opacity="0.8" />
+      </g>
+      <g class="jup">
+        <circle r="11" fill="url(#ck-jup)" />
+        <animateMotion dur="26s" repeatCount="indefinite" path={`M${JUP},0 A${JUP},${JUP * K} 0 1 1 ${-JUP},0 A${JUP},${JUP * K} 0 1 1 ${JUP},0`} />
+      </g>
+      <circle r="60" fill="url(#ck-sun)" />
+      <circle r="18" fill="#fff6d8" />
+    </g>
+    <text x="400" y="118" class="lb" text-anchor="middle">Matahari muda</text>
+    <text x={400 + FROST + 6} y={172 + 14} class="lb ice">garis salju</text>
+    <g class="lb-row">
+      <text x="40" y="300" class="lb warm">Di dalam garis salju</text>
+      <text x="40" y="322" class="lb sm">terlalu panas untuk es: batuan dan logam</text>
+      <text x="40" y="342" class="lb sm">→ Merkurius, Venus, Bumi, Mars</text>
+      <text x="760" y="300" class="lb ice" text-anchor="end">Di luar garis salju</text>
+      <text x="760" y="322" class="lb sm" text-anchor="end">es ikut membeku: bahan padat melimpah</text>
+      <text x="760" y="342" class="lb sm" text-anchor="end">→ Jupiter, Saturnus, Uranus, Neptunus</text>
+    </g>
+  </svg>
+  <figcaption class="muted">
+    Ilustrasi cakram pembentuk planet, tidak berskala. Bulatan cokelat yang mengitari Matahari: Jupiter muda, yang tumbuh
+    cepat di luar garis salju dan membuka celah gelap di cakram.
+  </figcaption>
+</figure>
+<style>
+  .cakram { margin: 0; }
+  .cakram svg { width: 100%; height: auto; display: block; }
+  .cakram figcaption { font-size: 0.8rem; margin-top: 10px; }
+  .spin { transform-origin: 0 0; animation: spin linear infinite; }
+  .s1 { animation-duration: 9s; }
+  .s2 { animation-duration: 24s; }
+  .s3 { animation-duration: 50s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lb { fill: #e7ebff; font-size: 15px; font-family: var(--font-body); paint-order: stroke; stroke: #05060f; stroke-width: 4px; }
+  .lb.sm { font-size: 13px; fill: #b6bbd4; }
+  .lb.warm { fill: #ffcf7a; font-family: var(--font-display); font-weight: 700; }
+  .lb.ice { fill: #9fe3ff; font-family: var(--font-display); font-weight: 700; }
+  @media (max-width: 640px) { .lb { font-size: 20px; } .lb.sm { font-size: 15px; } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+</style>

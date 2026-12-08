@@ -1,0 +1,107 @@
+---
+// Peta "turunkan permukaan laut": daratan yang muncul bila laut lebih rendah dari sekarang.
+// Kontur dihitung dari ETOPO1 (NOAA, grid 0,1°) di src/data/paparan.json; daratan sekarang dari Natural Earth 1:50m.
+// Tidak memperhitungkan naik-turunnya daratan akibat tektonik, jadi ini perkiraan kasar.
+import { geoMercator, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import land50 from 'world-atlas/land-50m.json';
+import paparan from '../../data/paparan.json';
+
+interface Props { uid?: string }
+const { uid = 'es' } = Astro.props;
+const W = 960, H = 400;
+const bbox = { type: 'Feature', geometry: { type: 'MultiPoint', coordinates: [[94.5, 6.5], [141.5, -11.2]] } } as any;
+const proj = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], bbox).clipExtent([[0, 0], [W, H]]);
+const landPath = geoPath(proj)(feature(land50 as any, (land50 as any).objects.land) as any) ?? '';
+
+// Douglas–Peucker sederhana di ruang layar, supaya jalurnya ringan.
+type P = [number, number];
+function dp(pts: P[], eps: number): P[] {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts[pts.length - 1]];
+  let iMax = 0, dMax = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const d = Math.abs(dy * x - dx * y + b[0] * a[1] - b[1] * a[0]) / (Math.hypot(dx, dy) || 1);
+    if (d > dMax) { dMax = d; iMax = i; }
+  }
+  if (dMax <= eps) return [a, b];
+  return [...dp(pts.slice(0, iMax + 1), eps).slice(0, -1), ...dp(pts.slice(iMax), eps)];
+}
+const toPath = (polys: number[][][][]) =>
+  polys
+    .flatMap((poly) => poly.map((ring) => {
+      const all = ring.map((c) => proj(c as P)! as P), mid = Math.floor(all.length / 2);
+      // Cincin tertutup: sederhanakan dua paruhnya terpisah.
+      const pts = [...dp(all.slice(0, mid + 1), 0.9).slice(0, -1), ...dp(all.slice(mid), 0.9)];
+      return pts.length < 4 ? '' : 'M' + pts.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join('L') + 'Z';
+    }))
+    .join('');
+const LEVELS = [0, -20, -40, -60, -80, -100, -120];
+const shelf = LEVELS.slice(1).map((L) => ({ L, d: toPath((paparan as Record<string, number[][][][]>)[String(L)]) }));
+const wallace = 'M' + [[115.75, -9.4], [115.8, -8.2], [117.2, -6.4], [117.9, -3.5], [118.7, -0.5], [119.6, 2.5], [121.5, 5.5], [124, 7]].map((p) => proj(p as P)!.map((v) => v.toFixed(1)).join(',')).join(' L');
+const lbl = (lon: number, lat: number) => proj([lon, lat])!;
+const [sx, sy] = lbl(108.5, 2.2), [hx, hy] = lbl(137.5, -9.6), [wx, wy] = lbl(123.6, -5.2);
+---
+<figure class="zes" data-levels={JSON.stringify(LEVELS)}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Peta Indonesia yang menunjukkan daratan yang muncul saat permukaan laut turun pada zaman es">
+    <defs>
+      <radialGradient id={`${uid}-sea`} cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#0f2142" /><stop offset="1" stop-color="#070b18" /></radialGradient>
+    </defs>
+    <rect width={W} height={H} rx="16" fill={`url(#${uid}-sea)`} />
+    {shelf.map((s) => <path class="shelf" data-l={s.L} d={s.d} fill-rule="evenodd" />)}
+    <path d={landPath} fill="#2b3557" stroke="#4a5786" stroke-width="0.6" />
+    <path d={wallace} fill="none" stroke="#7ee0a1" stroke-width="1.8" stroke-dasharray="6 5" />
+    <text x={sx} y={sy} class="big" text-anchor="middle">Sundaland</text>
+    <text x={hx} y={hy} class="big" text-anchor="middle">Sahul</text>
+    <text x={wx} y={wy} class="big wal" text-anchor="middle">Wallacea</text>
+  </svg>
+  <div class="zes-ctl">
+    <label class="slider">
+      <span>Permukaan laut</span>
+      <input class="zes-in" type="range" min="0" max={LEVELS.length - 1} value="0" step="1" aria-label="Turunkan permukaan laut" />
+    </label>
+    <p class="zes-read" aria-live="polite"><strong class="zes-m">0 m</strong> <span class="zes-t muted"></span></p>
+  </div>
+  <figcaption class="muted">
+    Warna hijau kecokelatan: daratan yang muncul bila laut lebih rendah dari sekarang. Dihitung dari data kedalaman laut
+    ETOPO1 (NOAA) dengan grid sekitar 11 km, tanpa memperhitungkan gerak naik-turun daratan; anggap sebagai perkiraan.
+    Garis putus-putus hijau: Garis Wallace.
+  </figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.zes').forEach((fig) => {
+    const levels: number[] = JSON.parse(fig.dataset.levels!);
+    const inp = fig.querySelector<HTMLInputElement>('.zes-in')!;
+    const shelves = fig.querySelectorAll<SVGPathElement>('.shelf');
+    const m = fig.querySelector<HTMLElement>('.zes-m')!;
+    const t = fig.querySelector<HTMLElement>('.zes-t')!;
+    const render = () => {
+      const L = levels[Number(inp.value)];
+      shelves.forEach((s) => s.classList.toggle('on', Number(s.dataset.l) === L));
+      fig.classList.toggle('deep', L <= -100);
+      m.textContent = L === 0 ? 'seperti hari ini' : `${L} m`;
+      t.textContent = L === 0 ? 'Geser untuk menurunkan laut.'
+        : L === -120 ? 'Kira-kira puncak zaman es terakhir, ± 20.000 tahun lalu. Bali menyatu dengan Jawa, Papua dengan Australia; Selat Lombok tetap laut.'
+        : L <= -60 ? 'Sumatra, Jawa, dan Kalimantan mulai menyatu dengan daratan Asia.'
+        : 'Laut dangkal di sekitar Sumatra, Jawa, dan Kalimantan mulai mengering.';
+    };
+    inp.addEventListener('input', render);
+    render();
+  });
+</script>
+<style>
+  .zes { margin: 0; }
+  .zes svg { width: 100%; height: auto; display: block; }
+  .shelf { fill: #5d7a4c; opacity: 0; transition: opacity 0.5s; }
+  .shelf.on { opacity: 0.9; }
+  .big { font-family: var(--font-display); font-weight: 700; font-size: 22px; fill: #e7ebff; opacity: 0; transition: opacity 0.6s; paint-order: stroke; stroke: #070b18; stroke-width: 5px; letter-spacing: 0.04em; }
+  .big.wal { fill: #7ee0a1; font-size: 18px; }
+  .deep .big { opacity: 0.95; }
+  @media (max-width: 640px) { .big { font-size: 30px; } .big.wal { font-size: 26px; } }
+  .zes-ctl { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; margin-top: 14px; }
+  .zes-read { margin: 0; flex: 1 1 260px; }
+  .zes-m { font-family: var(--font-display); color: var(--accent); font-size: 1.3rem; margin-right: 6px; }
+  .zes figcaption { font-size: 0.8rem; margin-top: 12px; }
+</style>

@@ -1,0 +1,12 @@
+---
+interface Props { text: string; }
+const { text } = Astro.props;
+const url = new URL(Astro.url.pathname, 'https://bighistory.rkomatrix.com').href;
+const wa = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+const x = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+---
+<div class="share">
+  <button class="btn btn-ghost" type="button" data-share data-text={text}>Bagikan</button>
+  <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">WhatsApp</a>
+  <a class="btn btn-ghost" href={x} target="_blank" rel="noopener">X</a>
+</div>

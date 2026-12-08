@@ -1,0 +1,54 @@
+---
+// Ilustrasi bergaya keris berluk dengan pola pamor (bukan reproduksi keris tertentu).
+const X0 = 92, X1 = 372, MID = 120;
+const N = 120;
+const cl = (t: number) => MID + Math.sin(t * Math.PI * 7) * 7 * (1 - t * 0.55); // luk 7, mengecil ke ujung
+const half = (t: number) => 17 * (1 - Math.pow(t, 1.6)) + 0.6;
+const up: string[] = [], dn: string[] = [];
+for (let i = 0; i <= N; i++) {
+  const t = i / N, x = X0 + (X1 - X0) * t;
+  up.push(`${x.toFixed(1)},${(cl(t) - half(t)).toFixed(1)}`);
+  dn.unshift(`${x.toFixed(1)},${(cl(t) + half(t)).toFixed(1)}`);
+}
+const blade = `M${up.join(' L')} L${dn.join(' L')} Z`;
+// Garis pamor: lapisan yang mengikuti bentuk bilah dengan sedikit liukan.
+let seed = 3;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const pamor = Array.from({ length: 7 }, (_, k) => {
+  const off = -0.85 + (k / 6) * 1.7, ph = rnd() * 6, amp = 0.12 + rnd() * 0.12;
+  const pts: string[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, x = X0 + (X1 - X0) * t;
+    const o = off + Math.sin(t * 22 + ph) * amp;
+    pts.push(`${x.toFixed(1)},${(cl(t) + o * half(t)).toFixed(1)}`);
+  }
+  return 'M' + pts.join(' L');
+});
+---
+<figure class="keris">
+  <svg viewBox="0 0 400 240" role="img" aria-label="Ilustrasi keris dengan pola pamor keperakan">
+    <defs>
+      <linearGradient id="kr-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4258" /><stop offset=".5" stop-color="#232838" /><stop offset="1" stop-color="#151926" /></linearGradient>
+      <linearGradient id="kr-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4a2a" /><stop offset="1" stop-color="#3e2414" /></linearGradient>
+      <clipPath id="kr-clip"><path d={blade} /></clipPath>
+    </defs>
+    <rect width="400" height="240" rx="16" fill="#0a0c18" />
+    <path d={blade} fill="url(#kr-steel)" stroke="#5d6683" stroke-width="0.8" />
+    <g clip-path="url(#kr-clip)" class="pamor">
+      {pamor.map((d) => <path d={d} fill="none" stroke="#dfe6f5" stroke-width="1" opacity="0.5" />)}
+    </g>
+    <path d={`M${X0 - 4},${MID - 22} L${X0 + 10},${MID - 18} L${X0 + 10},${MID + 20} L${X0 - 4},${MID + 25} Z`} fill="#2b3145" stroke="#5d6683" stroke-width="0.8" />
+    <path d={`M${X0 - 4},${MID - 8} C 70 ${MID - 14}, 46 ${MID - 30}, 30 ${MID - 18} C 18 ${MID - 8}, 26 ${MID + 12}, 44 ${MID + 10} C 58 ${MID + 8}, 70 ${MID + 10}, ${X0 - 4} ${MID + 8} Z`} fill="url(#kr-wood)" />
+    <rect class="shine" x="-60" y="60" width="40" height="120" fill="#fff" opacity="0.12" transform="skewX(-20)" />
+    <text x="200" y="210" fill="#cfd6ff" font-size="13" text-anchor="middle">pamor: lapisan besi bernikel yang tampak keperakan</text>
+  </svg>
+  <figcaption class="muted">Ilustrasi bergaya, bukan keris tertentu.</figcaption>
+</figure>
+<style>
+  .keris { margin: 0; }
+  .keris svg { width: 100%; height: auto; display: block; }
+  .keris figcaption { font-size: 0.8rem; margin-top: 10px; }
+  .shine { animation: shine 6s ease-in-out infinite; }
+  @keyframes shine { 0%, 60% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(520px) skewX(-20deg); } }
+  @media (prefers-reduced-motion: reduce) { .shine { animation: none; display: none; } }
+</style>

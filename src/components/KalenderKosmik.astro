@@ -1,0 +1,166 @@
+---
+import { AMBANG, PERISTIWA_EKSTRA } from '../data/ambang';
+import { UNIVERSE_AGE } from '../data/site';
+
+const events = [
+  ...AMBANG.map((a) => ({ label: `${a.n}. ${a.judul}`, yearsAgo: a.yearsAgo, warna: a.warna, ambang: true })),
+  ...PERISTIWA_EKSTRA.map((e) => ({ ...e, warna: '#9aa3c7', ambang: false })),
+].sort((a, b) => b.yearsAgo - a.yearsAgo);
+const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const YEAR_S = 365 * 86400;
+const pos = (ya: number) => (1 - ya / UNIVERSE_AGE) * 100;
+---
+<section id="kalender" class="kk">
+  <div class="wrap">
+    <div class="narrow reveal" style="text-align:center;margin-bottom:48px">
+      <span class="eyebrow">Kalender Kosmik</span>
+      <h2>Seluruh sejarah alam semesta, dipadatkan jadi satu tahun.</h2>
+      <p class="lead">
+        Big Bang terjadi pada 1 Januari pukul 00.00. Hari ini adalah tengah malam 31 Desember. Pilih sebuah peristiwa
+        dan lihat kapan ia terjadi.
+      </p>
+    </div>
+
+    <div class="kk-grid reveal">
+      <ul class="kk-list" role="listbox" aria-label="Pilih peristiwa">
+        {events.map((e, i) => (
+          <li>
+            <button
+              type="button"
+              role="option"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              data-ya={e.yearsAgo}
+              data-label={e.label}
+              style={`--c:${e.warna}`}
+              class={e.ambang ? 'is-ambang' : ''}
+            >
+              <span class="dot"></span>{e.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div class="kk-display panel" aria-live="polite">
+        <div class="kk-label muted" id="kk-label">{events[0].label}</div>
+        <div class="kk-date" id="kk-date">1 Januari</div>
+        <div class="kk-time" id="kk-time">00.00.00</div>
+        <p class="kk-note" id="kk-note">Awal dari segalanya.</p>
+
+        <div class="kk-bar" aria-hidden="true">
+          {bulan.map((b) => <span>{b}</span>)}
+          {events.map((e) => <i style={`left:${pos(e.yearsAgo)}%;--c:${e.warna}`}></i>)}
+          <b id="kk-cursor"></b>
+        </div>
+
+        <div class="kk-day">
+          <div class="muted kk-day-title">31 Desember, diperbesar</div>
+          <div class="kk-bar kk-bar-day" aria-hidden="true">
+            {['00', '06', '12', '18', '24'].map((h) => <span>{h}.00</span>)}
+            {events
+              .filter((e) => e.yearsAgo < UNIVERSE_AGE / 365)
+              .map((e) => (
+                <i style={`left:${100 - (e.yearsAgo / UNIVERSE_AGE) * YEAR_S / 864}%;--c:${e.warna}`}></i>
+              ))}
+            <b id="kk-cursor-day"></b>
+          </div>
+        </div>
+        <p class="muted small">
+          Skala: 1 hari kosmik ≈ {Math.round(UNIVERSE_AGE / 365 / 1e6)} juta tahun · 1 detik kosmik ≈
+          {' '}{Math.round(UNIVERSE_AGE / YEAR_S)} tahun. Diilhami <em>Cosmic Calendar</em> Carl Sagan (1977).
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ AGE: UNIVERSE_AGE }}>
+  const YEAR_S = 365 * 86400;
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const mdays = [31,28,31,30,31,30,31,31,30,31,30,31];
+  const $ = (id) => document.getElementById(id);
+
+  function cosmic(ya) {
+    const before = (ya / AGE) * YEAR_S; // detik kosmik sebelum tengah malam
+    const t = Math.max(0, YEAR_S - before);
+    let day = Math.floor(t / 86400), m = 0;
+    while (m < 11 && day >= mdays[m]) { day -= mdays[m]; m++; }
+    const sod = t % 86400;
+    const hh = Math.floor(sod / 3600), mm = Math.floor((sod % 3600) / 60), ss = sod % 60;
+    const p = (n) => String(n).padStart(2, '0');
+    const secStr = before < 60 ? ss.toFixed(2).padStart(5, '0').replace('.', ',') : p(Math.floor(ss));
+    return { date: `${day + 1} ${months[m]}`, time: `${p(hh)}.${p(mm)}.${secStr}`, before, t };
+  }
+
+  function note(c, ya) {
+    if (ya >= AGE) return 'Awal dari segalanya.';
+    const b = c.before;
+    const fmt = (n, d = 0) => n.toLocaleString('id-ID', { maximumFractionDigits: d });
+    if (b < 1) return `Hanya ${fmt(b, 2)} detik sebelum tengah malam. Seluruh sejarah tertulis manusia muat dalam belasan detik terakhir.`;
+    if (b < 60) return `${fmt(b, 1)} detik sebelum tengah malam.`;
+    if (b < 3600) return `${fmt(b / 60, 1)} menit sebelum tengah malam.`;
+    if (b < 86400) return `${fmt(b / 3600, 1)} jam sebelum tengah malam.`;
+    return `${fmt(b / 86400)} hari sebelum akhir tahun kosmik.`;
+  }
+
+  const buttons = document.querySelectorAll('.kk-list button');
+  function select(btn) {
+    buttons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+    const ya = Number(btn.dataset.ya);
+    const c = cosmic(ya);
+    $('kk-label').textContent = btn.dataset.label;
+    $('kk-date').textContent = c.date;
+    $('kk-time').textContent = c.time;
+    $('kk-note').textContent = note(c, ya);
+    const color = getComputedStyle(btn).getPropertyValue('--c');
+    $('kk-cursor').style.left = `${(c.t / YEAR_S) * 100}%`;
+    $('kk-cursor').style.setProperty('--c', color);
+    const dayCur = $('kk-cursor-day');
+    if (c.before < 86400) {
+      dayCur.style.display = 'block';
+      dayCur.style.left = `${100 - (c.before / 86400) * 100}%`;
+      dayCur.style.setProperty('--c', color);
+    } else dayCur.style.display = 'none';
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => select(b)));
+  if (buttons[0]) select(buttons[0]);
+</script>
+
+<style>
+  .kk-grid { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 820px) { .kk-grid { grid-template-columns: 1fr; } }
+  .kk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 560px; overflow: auto; }
+  @media (max-width: 820px) {
+    .kk-list { display: flex; overflow-x: auto; gap: 8px; max-height: none; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+    .kk-list li { flex: 0 0 auto; scroll-snap-align: start; }
+  }
+  .kk-list button {
+    width: 100%; text-align: left; display: flex; align-items: center; gap: 10px;
+    background: transparent; border: 1px solid transparent; color: var(--ink-2);
+    padding: 9px 12px; border-radius: 12px; font: inherit; font-size: 0.95rem; cursor: pointer;
+  }
+  @media (max-width: 820px) { .kk-list button { white-space: nowrap; border-color: var(--line); } }
+  .kk-list button.is-ambang { color: var(--ink); font-weight: 500; }
+  .kk-list button:hover { background: var(--panel); }
+  .kk-list button[aria-selected='true'] { background: var(--panel); border-color: var(--c); color: var(--ink); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: 0 0 auto; box-shadow: 0 0 10px var(--c); }
+
+  .kk-display { min-height: 420px; }
+  .kk-label { font-size: 0.95rem; }
+  .kk-date { font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; line-height: 1.05; margin-top: 6px; }
+  .kk-time { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2rem); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .kk-note { margin-top: 12px; color: var(--ink-2); min-height: 3.3em; }
+
+  .kk-bar {
+    position: relative; display: grid; grid-template-columns: repeat(12, 1fr);
+    border: 1px solid var(--line); border-radius: 10px; margin: 18px 0 8px; height: 48px;
+    font-size: 0.7rem; color: var(--ink-3);
+  }
+  .kk-bar > span { border-right: 1px solid var(--line); padding: 4px 6px; }
+  .kk-bar > span:last-of-type { border-right: 0; }
+  .kk-bar-day { grid-template-columns: repeat(4, 1fr) 0; }
+  .kk-bar-day > span:last-of-type { padding: 0; overflow: visible; width: 0; text-indent: -30px; }
+  .kk-bar i { position: absolute; bottom: 6px; width: 3px; height: 14px; margin-left: -1.5px; background: var(--c); border-radius: 2px; opacity: 0.7; }
+  .kk-bar b { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--c, var(--accent)); box-shadow: 0 0 12px var(--c, var(--accent)); transition: left 0.6s cubic-bezier(.2,.8,.2,1); }
+  .kk-day-title { font-size: 0.85rem; margin-top: 18px; }
+  .small { font-size: 0.82rem; margin-top: 14px; }
+</style>

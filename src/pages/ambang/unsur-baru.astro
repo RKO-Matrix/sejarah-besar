@@ -1,0 +1,484 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import Kuis from '../../components/Kuis.astro';
+import Sumber from '../../components/Sumber.astro';
+import PetaNusantara from '../../components/PetaNusantara.astro';
+import Kilonova from '../../components/ilustrasi/Kilonova.astro';
+import Keris from '../../components/ilustrasi/Keris.astro';
+import { AMBANG } from '../../data/ambang';
+import '../../styles/ambang.css';
+
+const a = AMBANG[2];
+const prev = AMBANG[1];
+const next = AMBANG[3];
+
+// Komposisi tubuh menurut massa (ICRP Reference Man, dibulatkan).
+const tubuh = [
+  { u: 'O', nama: 'Oksigen', p: 61, asal: 'bintang' },
+  { u: 'C', nama: 'Karbon', p: 23, asal: 'bintang' },
+  { u: 'H', nama: 'Hidrogen', p: 10, asal: 'bb' },
+  { u: 'N', nama: 'Nitrogen', p: 2.6, asal: 'bintang' },
+  { u: 'Ca', nama: 'Kalsium', p: 1.4, asal: 'bintang' },
+  { u: 'P', nama: 'Fosfor', p: 1.1, asal: 'bintang' },
+  { u: '…', nama: 'Lainnya', p: 0.9, asal: 'bintang' },
+];
+
+// Asal-usul unsur, disederhanakan dari Johnson (2019). Urutan sumber: yang terbesar dulu.
+const ASAL = {
+  bb: { nama: 'Big Bang', warna: '#f5d27a' },
+  kecil: { nama: 'Bintang kecil yang sekarat', warna: '#7ee0a1' },
+  besar: { nama: 'Bintang besar yang meledak', warna: '#ff8a7a' },
+  katai: { nama: 'Katai putih yang meledak', warna: '#7ac7ff' },
+  tabrakan: { nama: 'Tabrakan bintang neutron*', warna: '#c9a2ff' },
+} as const;
+type Asal = keyof typeof ASAL;
+const unsur: { s: string; z: number; nama: string; asal: Asal[]; isi: string }[] = [
+  { s: 'H', z: 1, nama: 'Hidrogen', asal: ['bb'], isi: 'Hampir semuanya dari Big Bang. Sekitar 10% massa tubuhmu, terutama di dalam air.' },
+  { s: 'He', z: 2, nama: 'Helium', asal: ['bb', 'kecil'], isi: 'Sebagian besar dari Big Bang, sisanya dari bintang. Gas ringan pengisi balon.' },
+  { s: 'C', z: 6, nama: 'Karbon', asal: ['kecil', 'besar'], isi: 'Dari bintang kecil yang sekarat dan bintang besar. Kerangka semua makhluk hidup, juga batu bara di Kalimantan dan Sumatra.' },
+  { s: 'N', z: 7, nama: 'Nitrogen', asal: ['kecil', 'besar'], isi: 'Sebagian besar dari bintang kecil dan menengah yang sekarat. Ada di setiap protein dan DNA-mu.' },
+  { s: 'O', z: 8, nama: 'Oksigen', asal: ['besar'], isi: 'Ditempa bintang besar sebelum meledak. Unsur terbanyak di tubuhmu (± 61% massanya), kebanyakan dalam bentuk air.' },
+  { s: 'Na', z: 11, nama: 'Natrium', asal: ['besar'], isi: 'Dari bintang besar. Bersama klorin menjadi garam dapur.' },
+  { s: 'Mg', z: 12, nama: 'Magnesium', asal: ['besar'], isi: 'Dari bintang besar. Ada di jantung molekul klorofil yang membuat daun hijau.' },
+  { s: 'Si', z: 14, nama: 'Silikon', asal: ['besar', 'katai'], isi: 'Dari bintang besar dan katai putih yang meledak. Penyusun utama pasir dan batuan, juga cip di ponselmu.' },
+  { s: 'P', z: 15, nama: 'Fosfor', asal: ['besar'], isi: 'Dari bintang besar. Ada di DNA dan tulangmu.' },
+  { s: 'K', z: 19, nama: 'Kalium', asal: ['besar'], isi: 'Dari bintang besar. Penting untuk sinyal saraf; pisang kaya kalium.' },
+  { s: 'Ca', z: 20, nama: 'Kalsium', asal: ['besar', 'katai'], isi: 'Sebagian besar dari bintang besar yang meledak. Tulang dan gigimu.' },
+  { s: 'Fe', z: 26, nama: 'Besi', asal: ['katai', 'besar'], isi: 'Dari katai putih yang meledak dan bintang besar yang meledak. Tubuhmu menyimpan sekitar 3–4 gram besi, kebanyakan di sel darah merah.' },
+  { s: 'Ni', z: 28, nama: 'Nikel', asal: ['katai', 'besar'], isi: 'Dari kedua jenis supernova. Pada 2024, lebih dari separuh nikel dunia ditambang di Indonesia, dari Sulawesi sampai Halmahera.' },
+  { s: 'Cu', z: 29, nama: 'Tembaga', asal: ['besar', 'kecil'], isi: 'Sebagian besar dari bintang besar. Kabel listrik di rumahmu; ditambang antara lain di Papua.' },
+  { s: 'Sn', z: 50, nama: 'Timah', asal: ['kecil', 'tabrakan'], isi: 'Dibuat lewat dua jalur: perlahan di dalam bintang tua yang sekarat, dan cepat dalam peristiwa paling dahsyat. Bangka Belitung adalah salah satu pusat timah dunia.' },
+  { s: 'I', z: 53, nama: 'Yodium', asal: ['tabrakan', 'kecil'], isi: 'Sebagian besar lewat jalur cepat, yang diduga terutama terjadi saat bintang neutron bertabrakan. Itulah yodium di garam beryodium.' },
+  { s: 'Au', z: 79, nama: 'Emas', asal: ['tabrakan'], isi: 'Lewat jalur cepat. Diduga terutama dari tabrakan bintang neutron, mungkin juga dari jenis supernova yang langka. Ditambang di Papua.' },
+];
+
+// Hitung mundur bintang 25 kali massa Matahari (Woosley & Janka 2005, dibulatkan).
+const tahap = [
+  { lapis: 'H', bakar: 'Hidrogen → helium', lama: '± 7 juta tahun', warna: '#ffd166' },
+  { lapis: 'He', bakar: 'Helium → karbon & oksigen', lama: '± 500 ribu tahun', warna: '#ffb36b' },
+  { lapis: 'C', bakar: 'Karbon → neon, natrium, magnesium', lama: '± 600 tahun', warna: '#ff8a7a' },
+  { lapis: 'Ne', bakar: 'Neon → oksigen & magnesium', lama: '± 1 tahun', warna: '#ff6f91' },
+  { lapis: 'O', bakar: 'Oksigen → silikon & belerang', lama: '± 6 bulan', warna: '#c9a2ff' },
+  { lapis: 'Si', bakar: 'Silikon → besi', lama: '± 1 hari', warna: '#7ac7ff' },
+  { lapis: 'Fe', bakar: 'Inti besi runtuh', lama: '< 1 detik', warna: '#9aa3c7' },
+];
+
+const situs = [
+  { id: 'grasberg', nama: 'Grasberg', lon: 137.11, lat: -4.05, warna: '#c9a2ff', dy: 22, anchor: 'end' as const, dx: -8,
+    isi: 'Salah satu tambang emas dan tembaga terbesar di dunia, di Papua Tengah. Emasnya diduga terutama ditempa oleh tabrakan bintang neutron; tembaganya terutama oleh bintang besar yang meledak.' },
+  { id: 'sorowako', nama: 'Sorowako', lon: 121.36, lat: -2.53, warna: '#7ac7ff', dy: 22, anchor: 'end' as const, dx: -8,
+    isi: 'Tambang nikel di Sulawesi Selatan. Pada 2024, Indonesia menghasilkan lebih dari separuh nikel dunia. Nikel ditempa di dalam supernova.' },
+  { id: 'weda', nama: 'Teluk Weda', lon: 127.95, lat: 0.45, warna: '#7ac7ff',
+    isi: 'Kawasan tambang nikel di Halmahera, Maluku Utara.' },
+  { id: 'bangka', nama: 'Bangka Belitung', lon: 106.1, lat: -2.2, warna: '#7ee0a1', dy: -14,
+    isi: 'Kepulauan timah. Pada 2024, Indonesia penghasil timah terbesar kedua di dunia. Timah dibuat perlahan di dalam bintang tua yang sekarat, sebagian lagi lewat jalur cepat.' },
+  { id: 'prambanan', nama: 'Prambanan', lon: 110.49, lat: -7.75, warna: '#ff8a7a', dy: 24,
+    isi: 'Menurut sejarah perkerisan, meteorit besi yang jatuh di sekitar Prambanan pada akhir abad ke-18 dibawa ke Keraton Surakarta dan dipakai para empu sebagai bahan pamor keris.' },
+];
+
+const kuis = [
+  { q: 'Unsur apa di tubuhmu yang sebagian besar berasal langsung dari Big Bang?',
+    o: ['Hidrogen', 'Kalsium', 'Besi'], a: 0,
+    e: 'Big Bang hanya membuat hidrogen, helium, dan sedikit litium. Kalsium, besi, dan hampir semua unsur lain ditempa bintang.' },
+  { q: 'Kenapa fusi di inti bintang raksasa berhenti di besi?',
+    o: ['Besi terlalu berat untuk diangkat gravitasi', 'Menyatukan inti besi justru menyerap energi, bukan menghasilkannya', 'Besi tidak bisa meleleh'], a: 1,
+    e: 'Tanpa energi baru, tidak ada yang menahan gravitasi. Inti bintang runtuh dalam kurang dari satu detik, lalu meledak sebagai supernova.' },
+  { q: 'Peristiwa tahun 2017 yang memperkuat dugaan asal-usul emas adalah…',
+    o: ['Supernova 1987A', 'Tabrakan dua bintang neutron (GW170817)', 'Gerhana Matahari total'], a: 1,
+    e: 'Gelombang gravitasi dan cahayanya teramati bersamaan. Cahayanya menunjukkan jejak unsur-unsur berat yang baru terbentuk.' },
+  { q: 'Pada 2024, Indonesia adalah penghasil terbesar di dunia untuk logam…',
+    o: ['Nikel', 'Emas', 'Uranium'], a: 0,
+    e: 'Lebih dari separuh nikel dunia ditambang di Indonesia. Setiap atom nikel itu ditempa dalam supernova, miliaran tahun sebelum Bumi ada.' },
+];
+
+const sumber = [
+  { t: 'Burbidge, E. M., Burbidge, G. R., Fowler, W. A. & Hoyle, F. (1957). Synthesis of the Elements in Stars. Reviews of Modern Physics 29, 547–650.', u: 'https://doi.org/10.1103/RevModPhys.29.547', n: 'Teori pembentukan unsur di dalam bintang.' },
+  { t: 'Johnson, J. A. (2019). Populating the periodic table: Nucleosynthesis of the elements. Science 363, 474–478.', u: 'https://doi.org/10.1126/science.aau9540', n: 'Asal-usul setiap unsur.' },
+  { t: 'Woosley, S. & Janka, T. (2005). The physics of core-collapse supernovae. Nature Physics 1, 147–154.', u: 'https://doi.org/10.1038/nphys172', n: 'Tahap pembakaran bintang 25 kali massa Matahari.' },
+  { t: 'Woosley, S. E., Heger, A. & Weaver, T. A. (2002). The evolution and explosion of massive stars. Reviews of Modern Physics 74, 1015–1071.', u: 'https://doi.org/10.1103/RevModPhys.74.1015', n: 'Evolusi bintang besar.' },
+  { t: 'Hirata, K. et al. (1987). Observation of a neutrino burst from the supernova SN1987A. Physical Review Letters 58, 1490–1493.', u: 'https://doi.org/10.1103/PhysRevLett.58.1490', n: 'Neutrino dari Supernova 1987A.' },
+  { t: 'Abbott, B. P. et al. (2017). GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral. Physical Review Letters 119, 161101.', u: 'https://doi.org/10.1103/PhysRevLett.119.161101', n: 'Tabrakan dua bintang neutron.' },
+  { t: 'Abbott, B. P. et al. (2017). Multi-messenger Observations of a Binary Neutron Star Merger. Astrophysical Journal Letters 848, L12.', u: 'https://doi.org/10.3847/2041-8213/aa91c9', n: 'Sinyal ± 100 detik, sinar gamma ± 1,7 detik kemudian, cahaya baru di NGC 4993 kurang dari 11 jam setelah tabrakan.' },
+  { t: 'LIGO Caltech (2017). LIGO and Virgo make first detection of gravitational waves produced by colliding neutron stars.', u: 'https://www.ligo.caltech.edu/news/ligo20171016', n: 'Sekitar 70 observatorium mitra mengamati peristiwa ini.' },
+  { t: 'LIGO Caltech. Facts.', u: 'https://www.ligo.caltech.edu/page/facts', n: 'Lengan detektor 4 km; kepekaan ± 1/10.000 lebar proton.' },
+  { t: 'Einstein, A. (1916). Näherungsweise Integration der Feldgleichungen der Gravitation. Sitzungsberichte der Königlich Preußischen Akademie der Wissenschaften, 688–696.', u: 'https://ui.adsabs.harvard.edu/abs/1916SPAW.......688E', n: 'Ramalan gelombang gravitasi.' },
+  { t: 'Kasen, D. et al. (2017). Origin of the heavy elements in binary neutron-star mergers from a gravitational-wave event. Nature 551, 80–84.', u: 'https://doi.org/10.1038/nature24453', n: 'Unsur berat dari kilonova.' },
+  { t: 'Watson, D. et al. (2019). Identification of strontium in the merger of two neutron stars. Nature 574, 497–500.', u: 'https://doi.org/10.1038/s41586-019-1676-3', n: 'Unsur berat teridentifikasi langsung.' },
+  { t: 'Joyce, M. et al. (2020). Standing on the Shoulders of Giants: New Mass and Distance Estimates for Betelgeuse. Astrophysical Journal 902, 63.', u: 'https://doi.org/10.3847/1538-4357/abb8db', n: 'Betelgeuse akan meledak dalam ± 100.000 tahun.' },
+  { t: 'Montargès, M. et al. (2021). A dusty veil shading Betelgeuse during its Great Dimming. Nature 594, 365–368.', u: 'https://doi.org/10.1038/s41586-021-03546-8', n: 'Peredupan Betelgeuse 2019–2020.' },
+  { t: 'ICRP (1975). Report of the Task Group on Reference Man. ICRP Publication 23. Pergamon Press.', u: 'https://www.icrp.org/publication.asp?id=ICRP%20Publication%2023', n: 'Komposisi unsur tubuh manusia.' },
+  { t: 'U.S. Geological Survey (2025). Mineral Commodity Summaries 2025: Nickel; Tin.', u: 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-nickel.pdf', n: 'Produksi nikel dan timah Indonesia 2024.' },
+  { t: 'Wikipedia. Kris: pamor dan meteorit Prambanan.', u: 'https://en.wikipedia.org/wiki/Kris', n: 'Sumber sekunder; perlu diperkuat sumber sejarah primer.' },
+  { t: 'Sagan, C. (1980). Cosmos. Random House.', u: 'https://en.wikipedia.org/wiki/Cosmos_(Carl_Sagan_book)', n: 'Kutipan.' },
+  { t: 'OER Project. Big History Project, Unit 3: New Chemical Elements.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
+];
+---
+<Base
+  title="Ambang 3: Unsur-Unsur Baru"
+  description="Kalsium di tulangmu dan besi di darahmu dibuat oleh bintang-bintang. Kisah bagaimana bintang menempa unsur, dari supernova sampai emas Papua."
+  accent={a.warna}
+>
+  <section class="a-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 3 · {a.kapan}</span>
+      <h1>Unsur-Unsur Baru</h1>
+      <p class="lead hook">
+        Ambil satu atom kalsium dari tulangmu. Atom itu pernah berada di dalam bintang raksasa yang meledak,
+        <strong>miliaran tahun sebelum Matahari ada</strong>.
+      </p>
+      <p class="draft-flag ok">✓ Sudah ditinjau · November 2026</p>
+    </div>
+  </section>
+
+  <!-- TURN -->
+  <section class="turn3">
+    <div class="narrow prose">
+      <span class="eyebrow reveal">Kamu lebih tua dari yang kamu kira</span>
+      <h2 class="reveal">Big Bang hanya membuat bahan paling sederhana. Sisanya ditempa bintang.</h2>
+      <p class="reveal">
+        Dari Big Bang, alam semesta hanya mendapat hidrogen, helium, dan sedikit litium. Tidak ada karbon, tidak ada
+        oksigen, tidak ada besi. Kalau ceritanya berhenti di Ambang 1, tidak akan ada batu, air, apalagi kamu.
+      </p>
+      <p class="reveal">
+        Unsur-unsur lain dibuat kemudian, di dalam bintang, lalu ditebarkan ke ruang angkasa saat bintang-bintang itu mati.
+        Hasilnya: <strong>sekitar 90% massa tubuhmu</strong> tersusun dari atom yang ditempa bintang. Sisanya hidrogen, yang
+        hampir setua alam semesta.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel body reveal">
+        <h3>Tubuhmu terbuat dari apa?</h3>
+        <div class="bar" role="img" aria-label="Komposisi tubuh menurut massa: oksigen 61 persen, karbon 23 persen, hidrogen 10 persen, nitrogen 2,6 persen, kalsium 1,4 persen, fosfor 1,1 persen">
+          {tubuh.map((t) => (
+            <span style={`flex:${t.p} 0 0;--c:${t.asal === 'bb' ? '#f5d27a' : '#ff8a7a'}`} title={`${t.nama} ${String(t.p).replace('.', ',')}%`}>
+              {t.p >= 2 && <b>{t.u}</b>}
+            </span>
+          ))}
+        </div>
+        <ul class="bar-key">
+          {tubuh.slice(0, 6).map((t) => <li><b>{t.u}</b> {t.nama} {String(t.p).replace('.', ',')}%</li>)}
+        </ul>
+        <div class="legend2">
+          <span><i style="--c:#ff8a7a"></i>Ditempa bintang (± 90%)</span>
+          <span><i style="--c:#f5d27a"></i>Dari Big Bang (± 10%)</span>
+        </div>
+        <p class="muted tiny">Persentase menurut massa untuk tubuh orang dewasa (ICRP), dibulatkan.</p>
+      </div>
+    </div>
+    <div class="narrow prose">
+      <blockquote class="kutip reveal">
+        "Kita terbuat dari materi bintang."
+        <cite>Carl Sagan, Cosmos (1980)</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- DEEPEN: hitung mundur -->
+  <section class="mundur">
+    <div class="narrow prose reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Hitung mundur sebuah bintang raksasa</h2>
+      <p class="lead">
+        Bintang yang 25 kali lebih berat dari Matahari menempa unsur demi unsur di intinya, makin lama makin cepat, sampai
+        akhirnya kehabisan waktu.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel cd reveal">
+        <div class="cd-head">
+          <h3>Coba sendiri: geser tahapnya</h3>
+          <label class="slider">
+            <span>Tahap</span>
+            <input id="cd-in" type="range" min="0" max={tahap.length - 1} value="0" step="1" aria-label="Tahap pembakaran" />
+          </label>
+        </div>
+        <div class="cd-body">
+          <svg class="onion" viewBox="0 0 240 240" aria-hidden="true">
+            {tahap.map((t, i) => (
+              <g class="ring" data-i={i}>
+                <circle cx="120" cy="120" r={112 - i * 15} fill={t.warna} />
+                <text x="120" y={120 - (112 - i * 15) + 12} text-anchor="middle" font-size="11" fill="#0b0d1c" font-weight="700">{t.lapis}</text>
+              </g>
+            ))}
+            <circle id="cd-flash" cx="120" cy="120" r="10" fill="#fff" opacity="0" />
+          </svg>
+          <div>
+            {tahap.map((t, i) => (
+              <div class="cd-info" data-i={i} hidden={i !== 0}>
+                <span class="cd-lama" style={`color:${t.warna}`}>{t.lama}</span>
+                <h4>{t.bakar}</h4>
+              </div>
+            ))}
+            <p id="cd-note" class="cd-note"></p>
+          </div>
+        </div>
+        <p class="muted tiny">Lama setiap tahap untuk bintang 25 kali massa Matahari, dibulatkan dari model Woosley & Janka (2005). Lapisan tidak berskala.</p>
+      </div>
+    </div>
+    <div class="narrow prose">
+      <h3 class="reveal" style="margin-top:56px">Kenapa berhenti di besi?</h3>
+      <p class="reveal">
+        Sampai silikon, menyatukan inti atom selalu menghasilkan energi. Besi berbeda: menyatukan inti besi justru
+        <strong>menyerap</strong> energi. Begitu inti bintang penuh besi, tidak ada lagi yang menahan gravitasi. Dalam kurang
+        dari satu detik, inti seukuran Bumi runtuh menjadi bola selebar kota, lalu memantul dan meledak. Itulah
+        <strong>supernova</strong>, yang untuk sementara bisa lebih terang dari seluruh galaksinya.
+      </p>
+      <p class="reveal">
+        Ledakan itu menyemburkan oksigen, kalsium, besi, dan unsur lain ke ruang angkasa. Sisa intinya menjadi bintang neutron:
+        satu sendok teh materinya seberat miliaran ton.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: peta unsur -->
+  <section class="asal">
+    <div class="narrow prose reveal">
+      <h2>Lima dapur alam semesta</h2>
+      <p>
+        Bukan hanya supernova. Para astronom kini mengenal beberapa "dapur" yang menempa unsur. Ketuk sebuah unsur untuk
+        melihat dari mana ia berasal.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel pt reveal">
+        <div class="pt-grid" role="list">
+          {unsur.map((u, i) => (
+            <button type="button" class="el" data-i={i} aria-pressed={i === 11 ? 'true' : 'false'} role="listitem"
+              style={`--c1:${ASAL[u.asal[0]].warna};--c2:${ASAL[u.asal[u.asal.length - 1]].warna}`}>
+              <span class="z">{u.z}</span><span class="s">{u.s}</span>
+            </button>
+          ))}
+        </div>
+        <div class="el-info" aria-live="polite">
+          {unsur.map((u, i) => (
+            <div data-i={i} hidden={i !== 11}>
+              <h4>{u.nama} <span class="muted">({u.s})</span></h4>
+              <div class="tags">{u.asal.map((x) => <span class="tag" style={`--c:${ASAL[x].warna}`}>{ASAL[x].nama}</span>)}</div>
+              <p>{u.isi}</p>
+            </div>
+          ))}
+        </div>
+        <ul class="pt-key">
+          {Object.values(ASAL).map((x) => <li style={`--c:${x.warna}`}>{x.nama}</li>)}
+        </ul>
+        <p class="muted tiny">
+          Warna kotak menunjukkan sumber terbesar (kiri atas) dan sumber lain (kanan bawah). Disederhanakan dari Johnson (2019).
+          *Jalur cepat pembentuk unsur berat diduga terutama terjadi saat bintang neutron bertabrakan; peran supernova jenis langka masih diteliti.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUKTI -->
+  <section class="bukti">
+    <div class="narrow reveal">
+      <span class="eyebrow">Bagaimana kita tahu?</span>
+      <h2>Kita pernah menyaksikan dapur itu bekerja</h2>
+    </div>
+    <div class="wrap three">
+      <div class="panel reveal">
+        <span class="n">1</span>
+        <h3>Bintang tertua miskin logam</h3>
+        <p>Bintang-bintang tertua di Bima Sakti mengandung ribuan sampai puluhan ribu kali lebih sedikit besi daripada Matahari. Itu masuk akal: mereka lahir sebelum banyak bintang sempat mati dan menebar unsur berat.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">2</span>
+        <h3>Supernova 1987A</h3>
+        <p>Pada Februari 1987, sebuah bintang meledak di Awan Magellan Besar dan bisa dilihat dengan mata telanjang dari belahan Bumi selatan, termasuk Indonesia. Detektor di Jepang dan Amerika menangkap neutrinonya beberapa jam sebelum cahayanya terlihat.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">3</span>
+        <h3>Tabrakan 2017</h3>
+        <p>Pada 17 Agustus 2017, detektor gelombang gravitasi merekam dua bintang neutron bertabrakan, sekitar 130 juta tahun cahaya dari kita. Teleskop lalu melihat cahayanya, lengkap dengan jejak unsur berat yang baru terbentuk, termasuk stronsium.</p>
+      </div>
+    </div>
+    <div class="narrow">
+      <aside class="panel pat ukur reveal">
+        <h3>Tunggu dulu: bagaimana tabrakan 2017 itu tertangkap?</h3>
+        <dl>
+          <dt>Riak pada ruang dan waktu</dt>
+          <dd>
+            Pada 1916, Albert Einstein meramalkan bahwa benda bermassa besar yang bergerak cepat menebar riak pada ruang dan
+            waktu: <strong>gelombang gravitasi</strong>. Riak ini sangat lemah. Detektor LIGO di Amerika Serikat memakai
+            lengan berbentuk L sepanjang <strong>4 kilometer</strong>, dan pada kondisi paling peka dapat merasakan perubahan
+            panjang sekitar <strong>sepersepuluh ribu lebar proton</strong>.
+          </dd>
+          <dt>Seratus detik, lalu sebuah kilatan</dt>
+          <dd>
+            Pada 17 Agustus 2017, dua detektor LIGO dan detektor Virgo di Italia merekam sinyalnya selama sekitar
+            <strong>100 detik</strong>, ketika dua bintang neutron berputar makin cepat lalu bertabrakan. Sekitar
+            <strong>1,7 detik</strong> setelah tabrakan, satelit Fermi milik NASA menangkap kilatan sinar gamma dari arah yang
+            sama. Riak ruang dan cahaya, setelah melaju 130 juta tahun, tiba hampir bersamaan.
+          </dd>
+          <dt>Perburuan kurang dari sebelas jam</dt>
+          <dd>
+            Sinyal itu memicu perburuan. Sekitar 70 observatorium mitra LIGO, di darat dan di angkasa, mengarahkan
+            teleskopnya. <strong>Kurang dari 11 jam</strong> setelah tabrakan, sebuah titik cahaya baru ditemukan di galaksi
+            NGC 4993. Selama hari-hari berikutnya warnanya berubah dari biru ke merah, tanda unsur-unsur berat baru terbentuk.
+          </dd>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BATAS -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <dl class="open">
+        <div><dt>Dari mana sebenarnya emas berasal?</dt><dd>Tabrakan bintang neutron adalah tersangka utama. Tetapi apakah tabrakan seperti itu cukup sering untuk menjelaskan semua emas di alam semesta, atau ada sumber lain seperti supernova jenis langka, masih diperdebatkan.</dd></div>
+        <div><dt>Bagaimana tepatnya supernova meledak?</dt><dd>Simulasi komputer butuh puluhan tahun untuk bisa "meledakkan" bintang secara meyakinkan. Detail perannya neutrino, putaran, dan medan magnet masih diteliti.</dd></div>
+        <div><dt>Kapan Betelgeuse meledak?</dt><dd>Bintang raksasa merah di rasi Orion ini diperkirakan meledak dalam sekitar 100.000 tahun ke depan, tidak bisa diramal lebih tepat. Peredupannya pada 2019–2020 ternyata disebabkan awan debu. Saat meledak, jaraknya cukup jauh untuk aman bagi Bumi.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOKAL -->
+  <section class="lokal">
+    <div class="wrap">
+      <div class="narrow reveal" style="margin-bottom:28px">
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Kekayaan tambang kita adalah warisan bintang</h2>
+        <p class="lead">Nikel Sulawesi, timah Bangka, emas Papua: semuanya ditempa di dalam bintang, miliaran tahun sebelum Bumi terbentuk.</p>
+      </div>
+      <div class="panel reveal">
+        <PetaNusantara situs={situs} uid="p3" label="Peta tambang dan meteorit di Indonesia" />
+      </div>
+      <div class="two">
+        <div class="panel reveal">
+          <Kilonova />
+          <h3>Emas dari Papua</h3>
+          <p>Emas yang ditambang di Papua diduga sebagian besar tercipta dari tabrakan bintang neutron, jauh sebelum Matahari lahir. Debu emas itu ikut terkumpul saat Bumi terbentuk, lalu dipekatkan oleh proses geologi hingga bisa ditambang.</p>
+        </div>
+        <div class="panel reveal">
+          <Keris />
+          <h3>Besi dari langit di bilah keris</h3>
+          <p>Meteorit besi mengandung nikel, logam yang ditempa supernova. Saat bilah keris ditempa berlapis lalu diwarangi, lapisan bernikel tampak keperakan: itulah pamor. Menurut sejarah perkerisan, meteorit yang jatuh di sekitar Prambanan pada akhir abad ke-18 menjadi bahan pamor para empu Keraton Surakarta. Pamor juga bisa dibuat dari nikel yang ditambang dari bumi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKAS -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 3 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Unsur-unsur kimia baru, dari karbon sampai emas. Dengan bahan yang lebih beragam, alam semesta bisa membangun benda yang lebih rumit: planet, lautan, dan makhluk hidup.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks.map((g, i) => (i ? g.toLowerCase() : g)).join(', ')}.</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Tulang, darah, napas, dan ponselmu terbuat dari unsur yang ditempa bintang. Kamu adalah cara alam semesta mengenali dirinya sendiri.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <Kuis items={kuis} />
+
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="serif closing">
+        Bintang-bintang yang menempa tubuhmu sudah lama mati. Mereka tidak pernah tahu, tetapi sebagian dari mereka kini sedang
+        membaca kalimat ini.
+      </p>
+      <Share text="Kalsium di tulangmu pernah berada di dalam bintang yang meledak. Ini kisahnya:" />
+      <nav class="pn" aria-label="Ambang lain">
+        <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>
+        <a class="panel" href={`/ambang/${next.slug}`} style="text-align:right"><span class="muted">Berikutnya →</span><strong>{next.n}. {next.judul}</strong></a>
+      </nav>
+    </div>
+  </section>
+
+  <Sumber items={sumber} ditinjau="November 2026" />
+  <Komunitas />
+</Base>
+
+<script define:vars={{ tahap: tahap.map((t) => t.lama) }}>
+  // ---------- Hitung mundur ----------
+  const inp = document.getElementById('cd-in');
+  const rings = document.querySelectorAll('.ring');
+  const infos = document.querySelectorAll('.cd-info');
+  const note = document.getElementById('cd-note');
+  const flash = document.getElementById('cd-flash');
+  function render() {
+    const i = Number(inp.value);
+    rings.forEach((r) => r.classList.toggle('on', Number(r.dataset.i) <= i));
+    rings.forEach((r) => r.classList.toggle('now', Number(r.dataset.i) === i));
+    infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+    const last = i === tahap.length - 1;
+    note.textContent = last
+      ? 'Inti runtuh, memantul, dan bintang meledak sebagai supernova. Unsur-unsur yang ditempa selama jutaan tahun tersebar ke galaksi.'
+      : i === 0
+        ? 'Tahap terpanjang. Bintang tampak tenang dan stabil.'
+        : `Lebih singkat dari tahap sebelumnya. Waktu yang tersisa makin sedikit.`;
+    flash.classList.toggle('boom', last);
+  }
+  inp.addEventListener('input', render);
+  render();
+
+  // ---------- Peta unsur ----------
+  const els = document.querySelectorAll('.el');
+  const elInfo = document.querySelectorAll('.el-info > div');
+  els.forEach((b) => b.addEventListener('click', () => {
+    els.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    elInfo.forEach((d) => (d.hidden = d.dataset.i !== b.dataset.i));
+  }));
+</script>
+
+<style>
+  .pat { margin-top: 28px; border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .pat h3 { color: var(--accent); font-size: 1.05rem; }
+  .ukur dl { margin: 0; }
+  .ukur dt { font-weight: 700; margin-top: 14px; }
+  .ukur dt:first-child { margin-top: 0; }
+  .ukur dd { margin: 4px 0 0; }
+  .body { max-width: 900px; margin: 32px auto 0; }
+  .bar { display: flex; height: 56px; border-radius: 12px; overflow: hidden; margin-top: 14px; gap: 2px; }
+  .bar span { background: var(--c); display: grid; place-items: center; color: #0b0d1c; font-family: var(--font-display); }
+  .bar-key { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.9rem; color: var(--ink-2); }
+  .bar-key b { font-family: var(--font-display); color: var(--ink); }
+  .legend2 { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; font-size: 0.95rem; }
+  .legend2 i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); margin-right: 8px; vertical-align: -1px; }
+
+  .cd { max-width: 900px; margin: 32px auto 0; }
+  .cd-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .cd-head h3 { margin: 0; }
+  .cd-body { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: center; margin-top: 18px; }
+  @media (max-width: 640px) { .cd-body { grid-template-columns: 1fr; } .onion { max-width: 220px; margin: 0 auto; } }
+  .onion { width: 100%; height: auto; }
+  .ring { opacity: 0; transition: opacity 0.5s; }
+  .ring:first-child { opacity: 1; }
+  .ring.on { opacity: 1; }
+  .ring.now circle { filter: drop-shadow(0 0 10px rgba(255,255,255,.5)); }
+  #cd-flash.boom { animation: boom 1.2s ease-out forwards; }
+  @keyframes boom { 0% { opacity: 1; r: 10; } 100% { opacity: 0; r: 140; } }
+  .cd-lama { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.6rem); display: block; line-height: 1.1; }
+  .cd-info h4 { font-family: var(--font-display); font-size: 1.2rem; margin: 6px 0 0; }
+  .cd-note { color: var(--ink-2); margin: 12px 0 0; min-height: 3.2em; }
+
+  .pt { max-width: 900px; margin: 32px auto 0; }
+  .pt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+  .el {
+    aspect-ratio: 1; border-radius: 10px; border: 2px solid transparent; cursor: pointer; padding: 6px; position: relative;
+    background: linear-gradient(135deg, var(--c1) 0 55%, var(--c2) 55% 100%); color: #0b0d1c; font: inherit; text-align: left;
+    display: grid; align-content: space-between; transition: transform 0.15s;
+  }
+  .el:hover { transform: translateY(-2px); }
+  .el[aria-pressed='true'] { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+  .el .z { font-size: 0.7rem; opacity: 0.75; }
+  .el .s { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1; }
+  .el-info { margin-top: 18px; min-height: 130px; }
+  .el-info h4 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 8px; }
+  .el-info p { color: var(--ink-2); margin: 10px 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 0.78rem; padding: 2px 10px; border-radius: 999px; background: var(--c); color: #0b0d1c; font-weight: 600; }
+  .pt-key { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.85rem; color: var(--ink-2); }
+  .pt-key li::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); margin-right: 8px; vertical-align: -1px; }
+
+  .lokal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 820px) { .lokal .two { grid-template-columns: 1fr; } }
+  .lokal .two p { color: var(--ink-2); margin: 0; }
+  .lokal .two h3 { margin-top: 14px; }
+</style>

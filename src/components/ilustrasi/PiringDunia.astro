@@ -1,0 +1,86 @@
+---
+// "Dari mana isi piringmu?": asal-usul bahan makanan sehari-hari dan jalurnya ke Nusantara.
+// Peta Equal Earth berpusat di Pasifik supaya Amerika berada di kanan dan Afrika di kiri Indonesia.
+import { geoEqualEarth, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import land110 from 'world-atlas/land-110m.json';
+
+type Bahan = { n: string; ikon: string; lon: number; lat: number; asal: string; tag: 'baru' | 'lama' | 'asli'; isi: string };
+const TAG = { baru: 'Tiba setelah 1500', lama: 'Tiba ribuan tahun lalu', asli: 'Asli Nusantara' };
+interface Props { bahan: Bahan[] }
+const { bahan } = Astro.props;
+const W = 960, H = 470;
+const proj = geoEqualEarth().rotate([-150, 0]).fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' } as any);
+const path = geoPath(proj);
+const landPath = path(feature(land110 as any, (land110 as any).objects.land) as any) ?? '';
+const sphere = path({ type: 'Sphere' } as any) ?? '';
+const [ix, iy] = proj([112, -3])!;
+const arcs = bahan.map((b) => {
+  const [x, y] = proj([b.lon, b.lat])!;
+  const mx = (x + ix) / 2, my = (y + iy) / 2 - Math.min(160, Math.hypot(x - ix, y - iy) * 0.35);
+  return { ...b, x, y, d: `M${x.toFixed(1)},${y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ix.toFixed(1)},${iy.toFixed(1)}` };
+});
+---
+<figure class="pd">
+  <div class="pd-btns" role="group" aria-label="Bahan makanan">
+    {arcs.map((b, i) => <button type="button" data-i={i} class={b.tag} aria-pressed={i === 0 ? 'true' : 'false'}><span aria-hidden="true">{b.ikon}</span> {b.n}</button>)}
+  </div>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Peta asal-usul bahan makanan dan jalurnya ke Indonesia">
+    <path d={sphere} fill="#0b1124" stroke="#1f2a4d" />
+    <path d={landPath} fill="#1f2846" stroke="#34406a" stroke-width="0.6" />
+    {arcs.map((b, i) => (
+      <g class="pa" data-i={i}>
+        <path d={b.d} fill="none" stroke-width="2.4" stroke-dasharray="6 6" />
+        <circle cx={b.x} cy={b.y} r="7" />
+      </g>
+    ))}
+    <circle cx={ix} cy={iy} r="8" fill="#fff" stroke="#0b1124" stroke-width="2" />
+    <text x={ix} y={iy + 26} text-anchor="middle" class="pd-id">Nusantara</text>
+  </svg>
+  <div class="pd-info" aria-live="polite">
+    {arcs.map((b, i) => (
+      <div data-i={i} hidden={i !== 0}>
+        <p class="pd-h"><span aria-hidden="true">{b.ikon}</span> {b.n} <span class={`tag ${b.tag}`}>{TAG[b.tag]}</span></p>
+        <p class="muted">Asal: {b.asal}</p>
+        <p>{b.isi}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.pd').forEach((fig) => {
+    const btns = fig.querySelectorAll<HTMLButtonElement>('.pd-btns button');
+    const arcs = fig.querySelectorAll<SVGGElement>('.pa');
+    const infos = fig.querySelectorAll<HTMLElement>('.pd-info > div');
+    const pick = (i: number) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+      arcs.forEach((a) => a.classList.toggle('on', Number(a.dataset.i) === i));
+      infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+    };
+    btns.forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+    pick(0);
+  });
+</script>
+<style>
+  .pd { margin: 0; }
+  .pd svg { width: 100%; height: auto; display: block; margin-top: 14px; }
+  .pd-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pd-btns button { font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; }
+  .pd-btns button.baru { border-color: rgba(255, 138, 122, 0.45); }
+  .pd-btns button[aria-pressed='true'] { background: var(--accent); color: #0b0d1c; border-color: var(--accent); font-weight: 600; }
+  .pa path { stroke: #ffb36b; opacity: 0.12; transition: opacity 0.3s; }
+  .pa circle { fill: #ffb36b; opacity: 0.25; }
+  .pa.on path { opacity: 1; animation: dash 1.2s linear infinite; }
+  .pa.on circle { opacity: 1; fill: var(--accent); }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { .pa.on path { animation: none; } }
+  .pd-id { fill: #fff; font-size: 15px; font-family: var(--font-display); font-weight: 700; paint-order: stroke; stroke: #0b1124; stroke-width: 4px; }
+  @media (max-width: 640px) { .pd-id { font-size: 22px; } }
+  .pd-info { margin-top: 12px; min-height: 130px; }
+  .pd-info p { margin: 0 0 4px; color: var(--ink-2); }
+  .pd-h { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--ink) !important; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .tag { font-family: var(--font-body); font-size: 0.72rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #0b0d1c; }
+  .tag.baru { background: #ff8a7a; }
+  .tag.lama { background: #7ac7ff; }
+  .tag.asli { background: #7ee0a1; }
+</style>

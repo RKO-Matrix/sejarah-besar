@@ -1,0 +1,558 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import { AMBANG } from '../../data/ambang';
+import TvSemut from '../../components/ilustrasi/TvSemut.astro';
+import Observatorium from '../../components/ilustrasi/Observatorium.astro';
+
+const a = AMBANG[0];
+const next = AMBANG[1];
+
+// Linimasa alam semesta awal. Waktu dalam detik sejak Big Bang.
+// keyakinan: 'kuat' = didukung banyak bukti; 'hipotesis' = dugaan terkuat, belum terbukti langsung;
+// 'belum' = sains belum tahu.
+const YEAR = 3.156e7;
+const epoch = [
+  { t: 1e-43, w: '10⁻⁴³ detik', judul: 'Era Planck', suhu: '± 10³² K', k: 'belum',
+    isi: 'Semua gaya mungkin masih menyatu. Fisika yang kita punya belum bisa menjelaskan saat ini; dibutuhkan teori gravitasi kuantum yang belum ditemukan.' },
+  { t: 1e-34, w: '± 10⁻³⁶ s.d. 10⁻³² detik', judul: 'Inflasi kosmik', suhu: 'sangat tinggi, angkanya belum pasti', k: 'hipotesis',
+    isi: 'Ruang mengembang sangat cepat, setidaknya 10²⁶ kali dalam sekejap. Gagasan ini menjelaskan banyak pengamatan, tetapi belum terbukti langsung.' },
+  { t: 1e-12, w: '10⁻¹² detik', judul: 'Gaya-gaya berpisah', suhu: '± 10¹⁵ K', k: 'kuat',
+    isi: 'Gaya elektromagnetik dan gaya nuklir lemah menjadi dua gaya yang berbeda. Energi setinggi ini sudah bisa dicapai di akselerator partikel seperti LHC.' },
+  { t: 1e-5, w: '± sepersejuta detik', judul: 'Proton & neutron lahir', suhu: '± 10¹² K', k: 'kuat',
+    isi: 'Sup quark dan gluon mendingin, lalu quark bergabung menjadi proton dan neutron. Inti hidrogen di tubuhmu berasal dari sini.' },
+  { t: 1, w: '1 detik', judul: 'Neutrino lepas', suhu: '± 10¹⁰ K', k: 'kuat',
+    isi: 'Alam semesta cukup renggang sehingga neutrino terbang bebas. Neutrino purba ini masih memenuhi ruang hingga sekarang.' },
+  { t: 180, w: '± 3 s.d. 20 menit', judul: 'Dapur inti atom', suhu: '± 10⁹ K', k: 'kuat',
+    isi: 'Proton dan neutron menyatu menjadi inti helium dan sedikit litium. Hasilnya, sekitar 75% hidrogen dan 25% helium (menurut massa), cocok dengan yang kita ukur hari ini.' },
+  { t: 380000 * YEAR, w: '± 380.000 tahun', judul: 'Cahaya pertama dilepas', suhu: '± 3.000 K', k: 'kuat',
+    isi: 'Elektron akhirnya tertangkap inti dan membentuk atom netral. Untuk pertama kalinya cahaya bisa melintas bebas. Cahaya inilah yang kini kita tangkap sebagai radiasi latar kosmik.' },
+  { t: 1e8 * YEAR, w: '380.000 s.d. ± 100 juta tahun', judul: 'Abad Kegelapan', suhu: 'puluhan K', k: 'kuat',
+    isi: 'Tidak ada bintang. Hanya gas hidrogen dan helium yang perlahan menggumpal oleh gravitasi, menunggu menyala.' },
+  { t: 13.787e9 * YEAR, w: '13,8 miliar tahun', judul: 'Hari ini', suhu: '2,7 K', k: 'kuat',
+    isi: 'Cahaya sisa Big Bang telah mendingin menjadi gelombang mikro bersuhu 2,7 derajat di atas nol mutlak, dan kamu sedang membaca tentangnya.' },
+];
+const LOG_MIN = -43, LOG_MAX = Math.log10(13.787e9 * YEAR);
+const pct = (t: number) => ((Math.log10(t) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * 100;
+const kLabel = { kuat: 'Bukti kuat', hipotesis: 'Hipotesis', belum: 'Belum diketahui' } as const;
+
+const kuis = [
+  { q: 'Di mana Big Bang terjadi?',
+    o: ['Di pusat alam semesta', 'Di mana-mana sekaligus', 'Di dekat galaksi Bima Sakti'], a: 1,
+    e: 'Big Bang bukan ledakan di satu titik. Seluruh ruang mengembang bersama-sama, jadi tidak ada pusatnya.' },
+  { q: 'Cahaya tertua yang bisa kita lihat berasal dari kapan?',
+    o: ['Detik pertama setelah Big Bang', '± 380.000 tahun setelah Big Bang', 'Saat bintang pertama menyala'], a: 1,
+    e: 'Sebelum itu, alam semesta terlalu padat dan panas sehingga cahaya terus terhambur. Cahaya baru bebas setelah atom netral terbentuk.' },
+  { q: 'Unsur apa yang paling banyak dihasilkan Big Bang?',
+    o: ['Hidrogen', 'Karbon', 'Besi'], a: 0,
+    e: 'Sekitar tiga perempat massanya hidrogen, sisanya hampir semua helium. Karbon dan besi baru dibuat kemudian oleh bintang (Ambang 3).' },
+  { q: 'Berapa bagian isi alam semesta yang berupa materi biasa, yaitu atom seperti yang menyusun tubuhmu?',
+    o: ['± 95%', '± 50%', '± 5%'], a: 2,
+    e: 'Hanya sekitar 5%. Sisanya materi gelap (± 27%) dan energi gelap (± 68%), dan kita belum tahu keduanya terbuat dari apa.' },
+];
+
+const sumber = [
+  { t: 'Planck Collaboration (2020). Planck 2018 results. VI. Cosmological parameters. Astronomy & Astrophysics 641, A6.', u: 'https://doi.org/10.1051/0004-6361/201833910', n: 'Usia 13,787 ± 0,020 miliar tahun; komposisi materi biasa, materi gelap, energi gelap.' },
+  { t: 'Penzias, A. A. & Wilson, R. W. (1965). A Measurement of Excess Antenna Temperature at 4080 Mc/s. Astrophysical Journal 142, 419.', u: 'https://doi.org/10.1086/148307', n: 'Penemuan radiasi latar kosmik.' },
+  { t: 'Fixsen, D. J. (2009). The Temperature of the Cosmic Microwave Background. Astrophysical Journal 707, 916.', u: 'https://doi.org/10.1088/0004-637X/707/2/916', n: 'Suhu CMB 2,72548 K.' },
+  { t: 'Lemaître, G. (1927). Annales de la Société Scientifique de Bruxelles 47, 49; Hubble, E. (1929). PNAS 15, 168.', u: 'https://doi.org/10.1073/pnas.15.3.168', n: 'Alam semesta mengembang; kini disebut hukum Hubble–Lemaître (IAU, 2018).' },
+  { t: 'Particle Data Group (2024). Review of Particle Physics: Big-Bang Nucleosynthesis; Big-Bang Cosmology.', u: 'https://pdg.lbl.gov/', n: 'Nukleosintesis, linimasa suhu alam semesta awal.' },
+  { t: 'Riess, A. G. et al. (2022). A Comprehensive Measurement of the Local Value of the Hubble Constant. Astrophysical Journal Letters 934, L7.', u: 'https://doi.org/10.3847/2041-8213/ac5c5b', n: 'Ketegangan Hubble.' },
+  { t: 'Carniani, S. et al. (2024). Spectroscopic confirmation of two luminous galaxies at a redshift of 14. Nature 633, 318.', u: 'https://doi.org/10.1038/s41586-024-07860-9', n: 'Galaksi teramati saat alam semesta berusia ± 300 juta tahun.' },
+  { t: 'OER Project. Big History Project, Unit 1–2.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
+  { t: 'Sagan, C. (1980). Cosmos. Random House.', u: 'https://en.wikipedia.org/wiki/Cosmos_(Carl_Sagan_book)', n: 'Kutipan.' },
+];
+---
+<Base
+  title="Ambang 1: Big Bang"
+  description="Bagaimana alam semesta bermula 13,8 miliar tahun lalu, dan bagaimana kita bisa tahu. Ambang pertama Sejarah Besar."
+  accent={a.warna}
+>
+  <!-- HOOK -->
+  <section class="bb-hero">
+    <div class="flash" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 1 · {a.kapan}</span>
+      <h1>Big Bang</h1>
+      <p class="lead hook">
+        Inti hidrogen di dalam tubuhmu terbentuk kurang dari satu detik setelah alam semesta bermula. Usianya hampir
+        <strong>13,8 miliar tahun</strong>, tiga kali lebih tua dari Bumi.
+      </p>
+      <p class="draft-flag ok">✓ Sudah ditinjau · November 2026</p>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="vid">
+    <div class="wrap vid-grid">
+      <video class="reveal" controls playsinline preload="none" poster="/video/bigbang-short-v2.jpg" width="720" height="1280">
+        <source src="/video/bigbang-short-v2.mp4" type="video/mp4" />
+      </video>
+      <div class="reveal">
+        <span class="eyebrow">Versi 55 detik</span>
+        <h2>Big Bang dalam satu napas</h2>
+        <p class="lead">Tonton dulu, lalu gulir ke bawah untuk menyelam lebih dalam. Bebas dibagikan ke TikTok, Reels, atau Shorts.</p>
+        <a class="btn btn-ghost" href="/video/SejarahBesar_BigBang_1080x1920_v2.mp4" download>Unduh video (1080×1920)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TURN -->
+  <section class="turn">
+    <div class="narrow">
+      <span class="eyebrow reveal">Lupakan gambaran ledakan</span>
+      <h2 class="reveal">Big Bang bukan ledakan di satu titik.</h2>
+      <p class="reveal">
+        Bayangkan adonan roti kismis yang mengembang di oven. Setiap kismis menjauh dari kismis lainnya, dan tidak ada
+        kismis yang menjadi "pusat". Begitulah ruang itu sendiri mengembang. Big Bang terjadi <strong>di mana-mana
+        sekaligus</strong>, termasuk di tempat yang kini menjadi kamarmu.
+      </p>
+    </div>
+
+    <div class="wrap">
+      <div class="panel expand reveal">
+        <div class="expand-head">
+          <div>
+            <h3>Coba sendiri: alam semesta mengembang</h3>
+            <p class="muted">Ketuk satu galaksi untuk menjadikannya "rumah". Lalu geser waktu.</p>
+          </div>
+          <label class="slider">
+            <span>Waktu</span>
+            <input id="ex-t" type="range" min="0" max="100" value="0" aria-label="Waktu" />
+          </label>
+        </div>
+        <svg id="ex-svg" viewBox="0 0 800 420" role="img" aria-label="Simulasi galaksi yang saling menjauh"></svg>
+        <p id="ex-note" class="ex-note">
+          Dari galaksi mana pun, semua galaksi lain tampak menjauh. Yang lebih jauh bergerak lebih cepat. Inilah yang
+          diamati Georges Lemaître dan Edwin Hubble pada 1920-an.
+        </p>
+      </div>
+    </div>
+
+    <div class="narrow">
+      <div class="facts">
+        <div class="reveal">
+          <h3>Mengembang ke dalam apa?</h3>
+          <p>Bukan ke dalam apa pun. Ruang tidak mengembang <em>ke dalam</em> sesuatu; jarak antar-galaksi yang bertambah. Pertanyaan ini terasa aneh karena otak kita terbiasa dengan benda di dalam ruang, bukan ruang itu sendiri.</p>
+        </div>
+        <div class="reveal">
+          <h3>Lebih luas dari 13,8 miliar tahun cahaya</h3>
+          <p>Karena ruang terus mengembang selama cahaya dalam perjalanan, tepi alam semesta yang bisa kita amati kini berjarak sekitar <strong>46 miliar tahun cahaya</strong>. Di luar itu masih ada lagi, kita hanya belum bisa melihatnya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: linimasa -->
+  <section class="timeline">
+    <div class="narrow reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Menit-menit pertama alam semesta</h2>
+      <p class="lead">Hampir semua bahan penyusun dunia lahir dalam waktu lebih singkat dari satu jam pelajaran.</p>
+    </div>
+
+    <div class="wrap">
+      <div class="panel tl reveal">
+        <div class="tl-bar" role="tablist" aria-label="Pilih era">
+          {epoch.map((e, i) => (
+            <button
+              role="tab"
+              type="button"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`ep-${i}`}
+              class={`k-${e.k}`}
+              style={`left:${pct(e.t)}%`}
+              data-i={i}
+              title={e.judul}
+            ><span class="sr">{e.judul}</span></button>
+          ))}
+        </div>
+        <div class="tl-scale muted" aria-hidden="true">
+          <span>10⁻⁴³ detik</span><span>1 detik</span><span>1 tahun</span><span>sekarang</span>
+        </div>
+        <p class="muted tiny">Skala logaritmik: setiap langkah ke kanan berarti waktu sepuluh kali lebih lama.</p>
+
+        {epoch.map((e, i) => (
+          <article id={`ep-${i}`} role="tabpanel" class="ep" hidden={i !== 0}>
+            <div class="ep-top">
+              <span class="ep-when">{e.w}</span>
+              <span class={`pill k-${e.k}`}>{kLabel[e.k as keyof typeof kLabel]}</span>
+            </div>
+            <h3>{e.judul}</h3>
+            <p>{e.isi}</p>
+            <div class="ep-temp"><span class="muted">Suhu</span> {e.suhu}</div>
+          </article>
+        ))}
+
+        <div class="tl-nav">
+          <button class="btn btn-ghost" type="button" id="tl-prev">← Sebelumnya</button>
+          <button class="btn btn-primary" type="button" id="tl-next">Berikutnya →</button>
+        </div>
+      </div>
+      <div class="legend muted">
+        <span><i class="k-kuat"></i>Bukti kuat</span>
+        <span><i class="k-hipotesis"></i>Hipotesis terkuat</span>
+        <span><i class="k-belum"></i>Belum diketahui</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: bukti -->
+  <section class="bukti">
+    <div class="narrow reveal">
+      <span class="eyebrow">Bagaimana kita tahu?</span>
+      <h2>Tiga petunjuk yang saling menguatkan</h2>
+      <p class="lead">
+        Tidak ada yang menyaksikan Big Bang. Tetapi alam semesta meninggalkan jejak, dan jejak-jejak itu bisa diukur.
+      </p>
+    </div>
+    <div class="wrap three">
+      <div class="panel reveal">
+        <span class="n">1</span>
+        <h3>Galaksi-galaksi menjauh</h3>
+        <p>
+          Pada 1927 Georges Lemaître, fisikawan sekaligus pastor Belgia, menghitung bahwa alam semesta mengembang. Dua
+          tahun kemudian Edwin Hubble menunjukkan galaksi yang lebih jauh menjauh lebih cepat. Putar balik film itu, dan
+          semuanya kembali ke satu keadaan yang sangat padat.
+        </p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">2</span>
+        <h3>Cahaya sisa di seluruh langit</h3>
+        <p>
+          Pada 1965 Arno Penzias dan Robert Wilson terganggu oleh desis misterius di antena mereka. Mereka sempat
+          membersihkan kotoran burung merpati dari antena, tetapi desisnya tetap ada dari segala arah. Itulah radiasi
+          latar kosmik, cahaya dari 380.000 tahun setelah Big Bang.
+        </p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">3</span>
+        <h3>Resep hidrogen dan helium</h3>
+        <p>
+          Teori Big Bang meramalkan berapa banyak hidrogen, helium, dan litium yang terbentuk di menit-menit pertama.
+          Ketika astronom mengukur gas tertua di alam semesta, angkanya cocok, sekitar 3 banding 1 antara hidrogen dan
+          helium.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: komposisi -->
+  <section class="komposisi">
+    <div class="narrow reveal">
+      <span class="eyebrow">Alam semesta terbuat dari apa?</span>
+      <h2>Semua yang pernah kamu lihat hanya 5%.</h2>
+      <div class="pie" role="img" aria-label="Materi biasa sekitar 5 persen, materi gelap sekitar 27 persen, energi gelap sekitar 68 persen">
+        <div style="--w:5%;--c:#f5d27a"></div>
+        <div style="--w:27%;--c:#c9a2ff"></div>
+        <div style="--w:68%;--c:#3b4a8f"></div>
+      </div>
+      <ul class="pie-key">
+        <li style="--c:#f5d27a"><span>± 5%</span> Materi biasa</li>
+        <li style="--c:#c9a2ff"><span>± 27%</span> Materi gelap</li>
+        <li style="--c:#3b4a8f"><span>± 68%</span> Energi gelap</li>
+      </ul>
+      <p>
+        Bintang, planet, gunung, laut, dan tubuhmu tersusun dari materi biasa. <strong>Materi gelap</strong> tidak
+        memancarkan cahaya, tetapi gravitasinya terdeteksi dari cara galaksi berputar. <strong>Energi gelap</strong>
+        membuat pengembangan alam semesta makin cepat. Keduanya belum diketahui wujudnya.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: batas pengetahuan -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <p class="lead">
+        Sains bukan kumpulan jawaban yang sudah selesai. Inilah pertanyaan yang masih dikejar para ilmuwan, mungkin
+        juga olehmu kelak.
+      </p>
+      <dl class="open">
+        <div><dt>Apa yang terjadi "sebelum" Big Bang?</dt><dd>Mungkin pertanyaannya tidak bermakna jika waktu juga bermula di sana. Mungkin juga ada sesuatu sebelumnya. Belum ada yang tahu.</dd></div>
+        <div><dt>Apakah inflasi benar-benar terjadi?</dt><dd>Para ilmuwan mencari jejaknya berupa pola gelombang gravitasi purba di radiasi latar kosmik. Sejauh ini belum ditemukan.</dd></div>
+        <div><dt>Materi gelap dan energi gelap itu apa?</dt><dd>Sekitar 95% alam semesta masih misteri. Pengamatan terbaru bahkan memberi petunjuk awal bahwa energi gelap mungkin berubah seiring waktu.</dd></div>
+        <div><dt>Seberapa cepat alam semesta mengembang?</dt><dd>Dua cara pengukuran memberi hasil berbeda (± 67 vs ± 73 km/s per megaparsek). Perbedaan yang disebut "ketegangan Hubble" ini belum terpecahkan.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOKAL -->
+  <section class="lokal">
+    <div class="wrap">
+      <div class="narrow reveal" style="margin-bottom:36px">
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Big Bang lebih dekat dari yang kamu kira</h2>
+      </div>
+      <div class="three">
+        <div class="panel reveal">
+          <TvSemut />
+          <h3>Semut di TV tabung</h3>
+          <p>Ingat layar "semut" di TV analog lama? Sebagian kecil dari bintik-bintik itu adalah radiasi latar kosmik yang tertangkap antena, cahaya sisa Big Bang yang mampir ke ruang tamu.</p>
+        </div>
+        <div class="panel reveal">
+          <Observatorium varian="bosscha" />
+          <h3>Observatorium Bosscha</h3>
+          <p>Mulai dibangun pada 1923 di Lembang, Jawa Barat, Bosscha adalah observatorium modern tertua di Indonesia dan tempat banyak astronom Indonesia belajar mengamati langit.</p>
+        </div>
+        <div class="panel reveal">
+          <Observatorium varian="timau" />
+          <h3>Langit gelap Timau</h3>
+          <p>Di Gunung Timau, Nusa Tenggara Timur, Indonesia membangun observatorium nasional dengan teleskop berdiameter 3,8 meter, memanfaatkan langit yang jauh dari polusi cahaya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RANGKUMAN AMBANG -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 1 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Ruang, waktu, energi, dan materi. Lalu hidrogen dan helium, bahan baku segala sesuatu.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks[0]}</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Tanpa ambang ini tidak ada bintang, planet, ataupun kamu. Semua kisah berikutnya dibangun dari bahan yang lahir di sini.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KUIS -->
+  <section class="kuis">
+    <div class="narrow">
+      <span class="eyebrow reveal">Uji dirimu</span>
+      <h2 class="reveal">Empat pertanyaan, tanpa nilai</h2>
+      <ol class="qs">
+        {kuis.map((k, i) => (
+          <li class="panel q reveal" data-a={k.a}>
+            <p class="qq">{k.q}</p>
+            <div class="opts">
+              {k.o.map((o, j) => <button type="button" data-j={j}>{o}</button>)}
+            </div>
+            <p class="exp" hidden>{k.e}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- PENUTUP -->
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="serif closing">
+        Setiap kali kamu menatap langit malam, kamu sedang melihat ke masa lalu, dan di baliknya, cahaya dari awal waktu
+        masih tiba.
+      </p>
+      <Share text="Inti hidrogen di tubuhmu umurnya hampir 13,8 miliar tahun. Ini ceritanya:" />
+      <a class="next panel" href={`/ambang/${next.slug}`} style={`--c:${next.warna}`}>
+        <span class="muted">Ambang berikutnya</span>
+        <strong>{next.n}. {next.judul} →</strong>
+        <span>{next.hook}</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- SUMBER -->
+  <section class="sumber" id="sumber">
+    <div class="narrow">
+      <h2>Sumber</h2>
+      <p class="muted">
+        Halaman ini sudah ditinjau pada November 2026. Menemukan kesalahan? Kabari kami lewat komunitas; koreksi akan kami catat.
+      </p>
+      <ol>
+        {sumber.map((s) => (
+          <li><a href={s.u} rel="noopener">{s.t}</a><br /><span class="muted">{s.n}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Komunitas />
+</Base>
+
+<script>
+  // ---------- Simulasi pengembangan ----------
+  const svg = document.getElementById('ex-svg') as unknown as SVGSVGElement;
+  const slider = document.getElementById('ex-t') as HTMLInputElement;
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = 400, CY = 210;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const gal = Array.from({ length: 34 }, () => ({ x: (rnd() - 0.5) * 560, y: (rnd() - 0.5) * 300, r: 2 + rnd() * 3 }));
+  let home = 0;
+  gal.forEach((g, i) => { if (Math.hypot(g.x, g.y) < Math.hypot(gal[home].x, gal[home].y)) home = i; });
+
+  const arrows = document.createElementNS(NS, 'g');
+  const dots = document.createElementNS(NS, 'g');
+  svg.append(arrows, dots);
+  svg.insertAdjacentHTML('afterbegin',
+    '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f5d27a"/></marker></defs>');
+
+  const nodes = gal.map((g, i) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', String(g.r));
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', () => { home = i; render(); });
+    dots.append(c);
+    return c;
+  });
+
+  function render() {
+    const s = 1 + Number(slider.value) / 100; // faktor skala 1x s.d. 2x
+    const h = gal[home];
+    arrows.replaceChildren();
+    gal.forEach((g, i) => {
+      // Posisi relatif terhadap "rumah", diperbesar, lalu rumah diletakkan di tengah.
+      const x = CX + (g.x - h.x) * s, y = CY + (g.y - h.y) * s;
+      const c = nodes[i];
+      c.setAttribute('cx', String(x)); c.setAttribute('cy', String(y));
+      c.setAttribute('fill', i === home ? '#f5d27a' : '#cfd6ff');
+      c.setAttribute('r', String(i === home ? 7 : g.r));
+      c.setAttribute('opacity', i === home ? '1' : '0.85');
+      if (i !== home && s > 1.02) {
+        const x0 = CX + (g.x - h.x), y0 = CY + (g.y - h.y);
+        const l = document.createElementNS(NS, 'line');
+        l.setAttribute('x1', String(x0)); l.setAttribute('y1', String(y0));
+        l.setAttribute('x2', String(x)); l.setAttribute('y2', String(y));
+        l.setAttribute('stroke', '#f5d27a'); l.setAttribute('stroke-opacity', '0.55'); l.setAttribute('stroke-width', '1.2');
+        l.setAttribute('marker-end', 'url(#ah)');
+        arrows.append(l);
+      }
+    });
+  }
+  slider.addEventListener('input', render);
+  render();
+
+  // ---------- Linimasa ----------
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tl-bar button')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.ep')];
+  let cur = 0;
+  function show(i: number) {
+    cur = Math.max(0, Math.min(tabs.length - 1, i));
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', String(j === cur)));
+    panels.forEach((p, j) => (p.hidden = j !== cur));
+    (document.getElementById('tl-prev') as HTMLButtonElement).disabled = cur === 0;
+    (document.getElementById('tl-next') as HTMLButtonElement).disabled = cur === tabs.length - 1;
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => show(Number(t.dataset.i))));
+  document.getElementById('tl-prev')!.addEventListener('click', () => show(cur - 1));
+  document.getElementById('tl-next')!.addEventListener('click', () => show(cur + 1));
+  show(0);
+
+  // ---------- Kuis ----------
+  document.querySelectorAll<HTMLElement>('.q').forEach((q) => {
+    const ans = Number(q.dataset.a);
+    q.querySelectorAll<HTMLButtonElement>('.opts button').forEach((b) => {
+      b.addEventListener('click', () => {
+        q.querySelectorAll<HTMLButtonElement>('.opts button').forEach((x) => {
+          x.disabled = true;
+          if (Number(x.dataset.j) === ans) x.classList.add('right');
+        });
+        if (Number(b.dataset.j) !== ans) b.classList.add('wrong');
+        (q.querySelector('.exp') as HTMLElement).hidden = false;
+      });
+    });
+  });
+</script>
+
+<style>
+  .bb-hero { min-height: calc(78svh - 60px); padding-bottom: 40px; display: grid; align-items: center; position: relative; overflow: hidden; }
+  .bb-hero h1 { font-size: clamp(3.6rem, 13vw, 9rem); margin-bottom: 0.2em; }
+  .hook { font-size: clamp(1.25rem, 2.8vw, 1.65rem); color: var(--ink); max-width: 30ch; }
+  .flash {
+    position: absolute; left: 50%; top: 50%; width: 140vmax; height: 140vmax; transform: translate(-50%, -50%) scale(0.05);
+    background: radial-gradient(circle, #fff 0, #fff4d6 4%, rgba(245, 210, 122, 0.5) 12%, rgba(255, 138, 122, 0.15) 28%, transparent 50%);
+    animation: bang 3.2s cubic-bezier(.1,.7,.2,1) forwards;
+  }
+  @keyframes bang { 0% { transform: translate(-50%, -50%) scale(0.02); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.22; } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; transform: translate(-50%, -50%) scale(1); opacity: 0.2; } }
+
+  .vid { padding-top: 20px; }
+  .vid-grid { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 48px; align-items: center; max-width: 900px; }
+  .vid video { width: 100%; height: auto; border-radius: 20px; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); border: 1px solid var(--line); }
+  @media (max-width: 720px) { .vid-grid { grid-template-columns: 1fr; gap: 28px; } .vid video { max-width: 360px; margin: 0 auto; } }
+  .expand { margin: 48px auto; max-width: 900px; }
+  .expand-head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; }
+  .expand-head h3 { margin-bottom: 4px; }
+  .expand-head p { margin: 0; }
+  .slider { display: flex; gap: 12px; align-items: center; font-size: 0.9rem; color: var(--ink-2); }
+  .slider input { width: 200px; accent-color: var(--accent); }
+  #ex-svg { width: 100%; height: auto; margin-top: 16px; border-radius: 12px; background: radial-gradient(circle at 50% 50%, rgba(245,210,122,0.06), transparent 70%); touch-action: manipulation; }
+  .ex-note { color: var(--ink-2); margin: 12px 0 0; font-size: 0.95rem; }
+
+  .facts { display: grid; gap: 32px; margin-top: 24px; }
+  .facts p { color: var(--ink-2); }
+
+  .tl { margin-top: 36px; max-width: 900px; margin-inline: auto; }
+  .tl-bar { position: relative; height: 44px; margin: 8px 12px 0; border-bottom: 1px solid var(--line); }
+  .tl-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #fff, var(--gold) 30%, #ff8a7a 70%, #3b4a8f); opacity: 0.6; }
+  .tl-bar button {
+    position: absolute; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+    border: 2px solid var(--bg); cursor: pointer; padding: 0; transition: transform 0.2s;
+  }
+  .tl-bar button[aria-selected='true'] { transform: scale(1.5); box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 0 18px currentColor; }
+  .k-kuat { background: #7ee0a1; color: #7ee0a1; }
+  .k-hipotesis { background: #ffb36b; color: #ffb36b; }
+  .k-belum { background: #9aa3c7; color: #9aa3c7; }
+  .tl-scale { display: flex; justify-content: space-between; font-size: 0.75rem; margin: 14px 4px 0; }
+  .tiny { font-size: 0.78rem; margin: 6px 4px 18px; }
+  .ep { min-height: 210px; }
+  .ep-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ep-when { font-family: var(--font-display); color: var(--accent); font-size: 1.05rem; }
+  .pill { font-size: 0.72rem; padding: 2px 10px; border-radius: 999px; color: #0b0d1c !important; font-weight: 600; }
+  .ep h3 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin-top: 10px; }
+  .ep p { color: var(--ink-2); max-width: 60ch; }
+  .ep-temp { font-family: var(--font-display); font-size: 1.1rem; }
+  .tl-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  .tl-nav .btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+  .legend { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 0.82rem; margin-top: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three p { color: var(--ink-2); margin: 0; }
+  .n { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1; display: block; margin-bottom: 10px; }
+
+  .pie { display: flex; height: 64px; border-radius: 14px; overflow: hidden; margin: 28px 0; font-size: 0.8rem; }
+  .pie { margin-bottom: 14px; }
+  .pie > div { flex: 0 0 var(--w); background: var(--c); }
+  .pie-key { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .pie-key li::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); margin-right: 8px; vertical-align: -1px; }
+  .pie-key span { font-family: var(--font-display); font-weight: 700; }
+  .komposisi p { color: var(--ink-2); }
+
+  .open { margin: 32px 0 0; display: grid; gap: 22px; }
+  .open dt { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+  .open dd { margin: 4px 0 0; color: var(--ink-2); }
+  .open > div { padding-left: 18px; border-left: 2px solid var(--line); }
+
+  .sum { display: grid; gap: 24px; }
+  .sum h4 { font-family: var(--font-display); color: var(--accent); font-size: 0.95rem; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .sum p { margin: 0; font-size: 1.15rem; }
+
+  .qs { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 16px; }
+  .qq { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+  .opts { display: grid; gap: 8px; }
+  .opts button {
+    text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+  }
+  .opts button:hover:not(:disabled) { border-color: var(--ink-3); }
+  .opts button:disabled { cursor: default; opacity: 0.6; }
+  .opts button.right { border-color: #7ee0a1; background: rgba(126, 224, 161, 0.12); opacity: 1; }
+  .opts button.wrong { border-color: #ff8a7a; background: rgba(255, 138, 122, 0.12); opacity: 1; }
+  .exp { margin: 14px 0 0; color: var(--ink-2); }
+
+  .closing { font-size: clamp(1.4rem, 3.4vw, 2.1rem); line-height: 1.35; margin-bottom: 36px; }
+  .tutup .share { justify-content: center; }
+  .next { display: grid; gap: 4px; text-decoration: none; color: var(--ink); margin-top: 48px; text-align: left; border-color: var(--c); }
+  .next strong { font-family: var(--font-display); font-size: 1.4rem; color: var(--c); }
+  .next span:last-child { color: var(--ink-2); }
+
+  .sumber { padding-top: 40px; }
+  .sumber h2 { font-size: 1.5rem; }
+  .sumber ol { padding-left: 1.2em; display: grid; gap: 12px; font-size: 0.92rem; }
+  .sumber a { color: var(--ink-2); }
+</style>

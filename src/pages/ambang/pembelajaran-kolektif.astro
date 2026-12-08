@@ -1,0 +1,455 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import Kuis from '../../components/Kuis.astro';
+import Sumber from '../../components/Sumber.astro';
+import PetaNusantara from '../../components/PetaNusantara.astro';
+import DindingGua from '../../components/ilustrasi/DindingGua.astro';
+import { AMBANG } from '../../data/ambang';
+
+const a = AMBANG[5];
+const prev = AMBANG[4];
+const next = AMBANG[6];
+
+// Rentang waktu spesies manusia di Nusantara (tahun lalu). k = tingkat keyakinan.
+const MAXY = 1_400_000;
+const spesies = [
+  { nama: 'Homo erectus', tempat: 'Jawa', dari: 1_300_000, sampai: 108_000, warna: '#ffb36b', k: 'kuat',
+    isi: 'Tiba di Jawa sekitar 1,3 juta tahun lalu dan bertahan sampai sekitar 117.000–108.000 tahun lalu di Ngandong, salah satu populasi Homo erectus terakhir di dunia.' },
+  { nama: 'Leluhur Homo floresiensis', tempat: 'Flores', dari: 1_000_000, sampai: 700_000, warna: '#c9a2ff', k: 'hipotesis', putus: true,
+    isi: 'Alat batu di Wolo Sege menunjukkan ada hominin di Flores sejak sekitar 1 juta tahun lalu. Fosil bertubuh kecil dari Mata Menge berusia sekitar 700.000 tahun. Siapa mereka persisnya masih diteliti.' },
+  { nama: 'Homo floresiensis', tempat: 'Flores', dari: 100_000, sampai: 50_000, warna: '#c9a2ff', k: 'kuat',
+    isi: 'Tingginya sekitar 1,1 meter. Kerangkanya di Liang Bua berusia 100.000–60.000 tahun, dan alat batunya sampai sekitar 50.000 tahun lalu.' },
+  { nama: 'Homo sapiens', tempat: 'Seluruh Nusantara', dari: 73_000, sampai: 0, warna: '#7ee0a1', k: 'kuat',
+    isi: 'Gigi dari Gua Lida Ajer, Sumatra Barat, menunjukkan manusia modern sudah ada di sini 73.000–63.000 tahun lalu. Itu leluhur kita.' },
+];
+const xp = (y: number) => (1 - y / MAXY) * 100;
+
+const situs = [
+  { id: 'sangiran', nama: 'Sangiran', lon: 110.83, lat: -7.45, warna: '#ffb36b', dy: 20, anchor: 'end' as const, dx: -8,
+    isi: 'Situs Warisan Dunia UNESCO (1996) di dekat Solo. Lapisan tanahnya menyimpan fosil Homo erectus dari sekitar 1,3 juta tahun lalu.' },
+  { id: 'trinil', nama: 'Trinil', lon: 111.36, lat: -7.37, warna: '#ffb36b', dy: -12,
+    isi: 'Di tepi Bengawan Solo, pada 1891 Eugène Dubois menemukan fosil yang ia sebut "Manusia Jawa", fosil Homo erectus pertama yang dikenal sains.' },
+  { id: 'ngandong', nama: 'Ngandong', lon: 111.63, lat: -7.1, warna: '#ffb36b', dy: -24, dx: 10,
+    isi: 'Tempat Homo erectus terakhir di Jawa, sekitar 117.000–108.000 tahun lalu.' },
+  { id: 'liangbua', nama: 'Liang Bua', lon: 120.45, lat: -8.53, warna: '#c9a2ff', dy: 24, anchor: 'end' as const, dx: -6,
+    isi: 'Gua di Flores tempat kerangka Homo floresiensis ditemukan pada 2003 oleh tim Indonesia–Australia.' },
+  { id: 'matamenge', nama: 'Mata Menge', lon: 121.1, lat: -8.65, warna: '#c9a2ff', dy: 24, dx: 4,
+    isi: 'Fosil hominin bertubuh kecil berusia sekitar 700.000 tahun, kemungkinan leluhur Homo floresiensis.' },
+  { id: 'karampuang', nama: 'Leang Karampuang', lon: 119.6, lat: -4.95, warna: '#ff8a7a',
+    isi: 'Gua di Maros, Sulawesi Selatan. Lukisan manusia dan babi hutan di sini berusia setidaknya 51.200 tahun.' },
+  { id: 'lidaajer', nama: 'Lida Ajer', lon: 100.6, lat: -0.25, warna: '#7ee0a1',
+    isi: 'Gua di Sumatra Barat. Gigi Homo sapiens di sini berusia 73.000–63.000 tahun, salah satu bukti tertua manusia modern di Asia Tenggara.' },
+];
+
+const tangga = [
+  { kapan: 'Belum diketahui', apa: 'Bahasa', isi: 'Kata-kata membuat ide bisa dipindahkan dari satu kepala ke kepala lain dengan tepat.' },
+  { kapan: '≥ 51.200 tahun lalu', apa: 'Gambar bercerita', isi: 'Kisah dilukis di dinding gua Sulawesi, bertahan lebih lama dari penuturnya.' },
+  { kapan: '± 5.200 tahun lalu', apa: 'Tulisan', isi: 'Di Mesopotamia, pengetahuan mulai disimpan di luar otak manusia.' },
+  { kapan: 'Abad ke-4–5 M', apa: 'Prasasti Yupa', isi: 'Tulisan tertua yang diketahui di Indonesia, dari Kutai, Kalimantan Timur.' },
+  { kapan: '± 1450 M', apa: 'Mesin cetak', isi: 'Buku bisa diperbanyak cepat dan murah.' },
+  { kapan: '1969 → 1990-an', apa: 'Internet dan web', isi: 'Jaringan internet lahir pada 1969; web publik menyebar sejak 1990-an. Kini hampir semua pengetahuan manusia bisa diakses dari saku.' },
+];
+
+const kuis = [
+  { q: 'Apa yang dimaksud dengan pembelajaran kolektif?',
+    o: ['Belajar kelompok di sekolah', 'Kemampuan berbagi dan menumpuk pengetahuan lintas generasi', 'Kecerdasan satu orang jenius'], a: 1,
+    e: 'Istilah ini dari sejarawan David Christian: manusia berbagi informasi dengan cukup tepat sehingga pengetahuan bertambah dari generasi ke generasi, lebih cepat daripada yang hilang.' },
+  { q: 'Berapa usia minimal lukisan di Leang Karampuang, Sulawesi?',
+    o: ['± 5.000 tahun', '± 51.200 tahun', '± 1 juta tahun'], a: 1,
+    e: 'Usianya diukur dari lapisan kalsit yang tumbuh di atas lukisan. Lukisan pasti lebih tua dari lapisan yang menutupinya, karena itu disebut "setidaknya".' },
+  { q: 'Spesies manusia apa yang kerangkanya ditemukan di Liang Bua, Flores?',
+    o: ['Homo floresiensis', 'Homo neanderthalensis', 'Homo habilis'], a: 0,
+    e: 'Homo floresiensis, manusia bertubuh kecil setinggi sekitar 1,1 meter, ditemukan tim Indonesia–Australia pada 2003.' },
+  { q: 'Kenapa manusia purba yang pergi ke Sulawesi atau Flores harus menyeberang laut?',
+    o: ['Karena jalan darat terlalu jauh', 'Pulau-pulau itu tidak pernah tersambung ke daratan Asia, bahkan saat permukaan laut paling rendah', 'Mereka tidak perlu menyeberang'], a: 1,
+    e: 'Saat zaman es, Jawa, Sumatra, dan Kalimantan menyatu dengan Asia. Tetapi di timur Garis Wallace selalu ada selat dalam yang harus diseberangi.' },
+];
+
+const sumber = [
+  { t: 'Bradshaw, C. J. A. et al. (2019). Minimum founding populations for the first peopling of Sahul. Nature Ecology & Evolution 3, 1057–1063.', u: 'https://doi.org/10.1038/s41559-019-0902-6', n: 'Simulasi: pendatang awal Sahul sedikitnya ± 1.300–1.550 orang, sekaligus atau bertahap.' },
+  { t: 'Christian, D. (2004). Maps of Time: An Introduction to Big History. University of California Press.', u: 'https://www.ucpress.edu/book/9780520271449/maps-of-time', n: 'Konsep pembelajaran kolektif.' },
+  { t: 'Hublin, J.-J. et al. (2017). New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens. Nature 546, 289–292.', u: 'https://doi.org/10.1038/nature22336', n: 'Homo sapiens ± 300.000 tahun lalu.' },
+  { t: 'Tennie, C., Call, J. & Tomasello, M. (2009). Ratcheting up the ratchet: on the evolution of cumulative culture. Phil. Trans. R. Soc. B 364, 2405–2415.', u: 'https://doi.org/10.1098/rstb.2009.0052', n: 'Budaya kumulatif pada manusia dan kera.' },
+  { t: 'Chimpanzee Sequencing and Analysis Consortium (2005). Initial sequence of the chimpanzee genome and comparison with the human genome. Nature 437, 69–87.', u: 'https://doi.org/10.1038/nature04072', n: 'Kemiripan DNA manusia dan simpanse.' },
+  { t: 'Matsu’ura, S. et al. (2020). Age control of the first appearance datum for Javanese Homo erectus in the Sangiran area. Science 367, 210–214.', u: 'https://doi.org/10.1126/science.aau8556', n: 'Homo erectus di Sangiran ± 1,3 juta tahun lalu.' },
+  { t: 'Rizal, Y. et al. (2020). Last appearance of Homo erectus at Ngandong, Java, 117,000–108,000 years ago. Nature 577, 381–385.', u: 'https://doi.org/10.1038/s41586-019-1863-2', n: 'Homo erectus terakhir.' },
+  { t: 'Brumm, A. et al. (2010). Hominins on Flores, Indonesia, by one million years ago. Nature 464, 748–752.', u: 'https://doi.org/10.1038/nature08844', n: 'Alat batu Wolo Sege.' },
+  { t: 'Brown, P. et al. (2004). A new small-bodied hominin from the Late Pleistocene of Flores, Indonesia. Nature 431, 1055–1061.', u: 'https://doi.org/10.1038/nature02999', n: 'Penemuan Homo floresiensis.' },
+  { t: 'Sutikna, T. et al. (2016). Revised stratigraphy and chronology for Homo floresiensis at Liang Bua in Indonesia. Nature 532, 366–369.', u: 'https://doi.org/10.1038/nature17179', n: 'Usia kerangka dan alat batu Liang Bua.' },
+  { t: 'van den Bergh, G. D. et al. (2016). Homo floresiensis-like fossils from the early Middle Pleistocene of Flores. Nature 534, 245–248.', u: 'https://doi.org/10.1038/nature17999', n: 'Fosil Mata Menge.' },
+  { t: 'Westaway, K. E. et al. (2017). An early modern human presence in Sumatra 73,000–63,000 years ago. Nature 548, 322–325.', u: 'https://doi.org/10.1038/nature23452', n: 'Lida Ajer.' },
+  { t: 'Oktaviana, A. A. et al. (2024). Narrative cave art in Indonesia by 51,200 years ago. Nature 631, 814–818.', u: 'https://doi.org/10.1038/s41586-024-07541-7', n: 'Leang Karampuang.' },
+  { t: 'Reich, D. et al. (2011). Denisova admixture and the first modern human dispersals into Southeast Asia and Oceania. American Journal of Human Genetics 89, 516–528.', u: 'https://doi.org/10.1016/j.ajhg.2011.09.005', n: 'DNA Denisova pada penduduk Papua.' },
+  { t: 'Reich, D. et al. (2010). Genetic history of an archaic hominin group from Denisova Cave in Siberia. Nature 468, 1053–1060.', u: 'https://doi.org/10.1038/nature09710', n: 'Penemuan manusia Denisova lewat DNA.' },
+  { t: 'Chen, F. et al. (2019). A late Middle Pleistocene Denisovan mandible from the Tibetan Plateau. Nature 569, 409–412.', u: 'https://doi.org/10.1038/s41586-019-1139-x', n: 'Rahang Denisova dari Tibet.' },
+  { t: 'Fu, Q. et al. (2025). Denisovan mitochondrial DNA from dental calculus of the >146,000-year-old Harbin cranium. Cell 188, 3919–3926.', u: 'https://doi.org/10.1016/j.cell.2025.05.040', n: 'Tengkorak Harbin.' },
+  { t: 'Carlhoff, S. et al. (2021). Genome of a middle Holocene hunter-gatherer from Wallacea. Nature 596, 543–547.', u: 'https://doi.org/10.1038/s41586-021-03823-6', n: 'Bessé dari Leang Panninge, Maros.' },
+  { t: 'UNESCO World Heritage Centre. Sangiran Early Man Site.', u: 'https://whc.unesco.org/en/list/593', n: 'Status Warisan Dunia 1996.' },
+  { t: 'OER Project. Big History Project, Unit 6: Collective Learning.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang.' },
+];
+---
+<Base
+  title="Ambang 6: Pembelajaran Kolektif"
+  description="Kenapa manusia, bukan hewan terkuat, yang mengubah planet ini? Kisah pembelajaran kolektif, dari Sangiran sampai lukisan gua Sulawesi."
+  accent={a.warna}
+>
+  <!-- HOOK -->
+  <section class="hero6">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 6 · {a.kapan}</span>
+      <h1>Pembelajaran Kolektif</h1>
+      <p class="lead hook">
+        Otakmu hampir sama dengan otak orang yang melukis dinding gua di Sulawesi 51.000 tahun lalu. Lalu kenapa kamu
+        bisa memegang ponsel, sedangkan mereka tidak?
+      </p>
+      <p class="draft-flag ok">✓ Sudah ditinjau · November 2026</p>
+    </div>
+  </section>
+
+  <!-- TURN -->
+  <section class="turn6">
+    <div class="narrow">
+      <span class="eyebrow reveal">Bukan karena paling pintar</span>
+      <h2 class="reveal">Rahasianya bukan otak satu orang, tetapi otak semua orang.</h2>
+      <p class="reveal">
+        DNA kita sekitar 98–99% sama dengan simpanse. Simpanse juga cerdas: mereka memakai ranting untuk memancing rayap
+        dan mewariskan kebiasaan itu. Tetapi pengetahuan mereka sulit <em>bertumpuk</em>. Setiap generasi kurang lebih
+        memulai dari titik yang sama.
+      </p>
+      <p class="reveal">
+        Manusia berbeda. Berkat bahasa, kita bisa berbagi gagasan dengan sangat tepat, sehingga setiap generasi berangkat
+        dari puncak yang dicapai generasi sebelumnya. Sejarawan David Christian menyebutnya <strong>pembelajaran
+        kolektif</strong>: pengetahuan bertambah lebih cepat daripada yang hilang.
+      </p>
+    </div>
+
+    <div class="wrap">
+      <div class="panel model reveal">
+        <div class="model-head">
+          <div>
+            <h3>Coba sendiri: berapa banyak yang diwariskan?</h3>
+            <p class="muted">Geser untuk mengatur berapa persen pengetahuan yang berhasil diwariskan ke generasi berikutnya.</p>
+          </div>
+          <label class="slider">
+            <span>Diwariskan</span>
+            <input id="m-p" type="range" min="0" max="100" value="60" aria-label="Persen pengetahuan yang diwariskan" />
+            <output id="m-pv">60%</output>
+          </label>
+        </div>
+        <svg id="m-svg" viewBox="0 0 800 300" role="img" aria-label="Grafik pengetahuan dari generasi ke generasi"></svg>
+        <p id="m-note" class="m-note"></p>
+        <p class="muted tiny">
+          Ini model mainan, bukan data sejarah: setiap generasi menemukan 10 hal baru, mewariskan sebagian, dan sedikit
+          berinovasi dari yang ia warisi.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: siapa saja -->
+  <section class="spesies">
+    <div class="narrow reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Nusantara pernah dihuni beberapa jenis manusia</h2>
+      <p class="lead">
+        Hari ini hanya ada satu spesies manusia. Tetapi selama lebih dari satu juta tahun, kepulauan kita adalah rumah
+        bagi beberapa jenis manusia, kadang pada waktu yang hampir bersamaan.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel chart reveal">
+        <div class="axis muted" aria-hidden="true">
+          <span>1,4 juta tahun lalu</span><span>1 juta</span><span>500.000</span><span>sekarang</span>
+        </div>
+        <ul class="bars">
+          {spesies.map((s, i) => (
+            <li>
+              <button type="button" class="bar-row" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="bar-name">{s.nama} <span class="muted">· {s.tempat}</span></span>
+                <span class="bar-track">
+                  <span class={`bar ${s.putus ? 'dash' : ''}`} style={`left:${xp(s.dari)}%;width:${Math.max(0.8, xp(s.sampai) - xp(s.dari))}%;--c:${s.warna}`}></span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div class="bar-info" aria-live="polite">
+          {spesies.map((s, i) => (
+            <div data-i={i} hidden={i !== 0}>
+              <span class={`pill k-${s.k}`}>{s.k === 'kuat' ? 'Bukti kuat' : 'Masih diteliti'}</span>
+              <p>{s.isi}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="panel reveal deni" style="margin-top:24px">
+        <span class="eyebrow">Kerabat yang dikenal dari DNA</span>
+        <h3>Siapa manusia Denisova?</h3>
+        <p>
+          Pada 2010, ilmuwan membaca DNA dari serpihan tulang jari yang ditemukan di Gua Denisova, Pegunungan Altai,
+          Siberia. Hasilnya mengejutkan: bukan manusia modern, bukan pula Neanderthal, melainkan kelompok manusia purba
+          yang belum pernah dikenal. Mereka dinamai menurut gua itu. Denisova adalah kerabat terdekat Neanderthal dan
+          pernah tersebar luas di Asia. Fosilnya sangat sedikit, di antaranya beberapa gigi dan tulang jari dari Siberia, rahang bawah
+          dari Dataran Tinggi Tibet, dan tengkorak dari Harbin, Tiongkok, yang pada 2025 dipastikan milik Denisova lewat
+          DNA purba dari karang giginya. Jadi kita lebih mengenal mereka dari gen ketimbang dari tulang.
+        </p>
+        <p>
+          Ketika Homo sapiens menyebar ke Asia, mereka bertemu dan beranak-pinak dengan manusia Denisova. Jejaknya masih
+          ada sampai sekarang: sekitar 3–5% DNA penduduk asli Papua dan Aborigin Australia berasal dari Denisova, lebih
+          banyak daripada di bagian dunia mana pun.
+        </p>
+        <p class="besse">
+          <strong>Bukti dari Sulawesi.</strong> Pada 2015, arkeolog menemukan kerangka seorang perempuan muda di Leang
+          Panninge, Maros. Ia hidup sekitar 7.200 tahun lalu dan termasuk masyarakat pemburu-peramu budaya Toala. Para
+          peneliti menamainya <em>Bessé</em>. Bessé adalah Homo sapiens, manusia modern seperti kita. Tetapi genomnya, genom
+          manusia purba pertama yang berhasil dibaca dari kawasan Wallacea, ternyata membawa jejak DNA Denisova, mirip
+          dengan orang Papua dan Aborigin Australia hari ini (Carlhoff dkk., 2021).
+        </p>
+      </div>
+
+      <div class="panel reveal" style="margin-top:24px">
+        <h3>Jejak mereka di peta</h3>
+        <PetaNusantara situs={situs} garisWallace uid="p6" label="Peta situs manusia purba di Indonesia" />
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: laut -->
+  <section class="laut">
+    <div class="narrow reveal">
+      <span class="eyebrow">Pelayaran pertama</span>
+      <h2>Menyeberangi laut sebelum ada peta</h2>
+      <p>
+        Saat zaman es, permukaan laut turun lebih dari 100 meter. Sumatra, Jawa, dan Kalimantan menyatu dengan daratan
+        Asia. Tetapi di sebelah timur <strong>Garis Wallace</strong>, selat-selatnya terlalu dalam. Sulawesi, Flores,
+        dan pulau-pulau di timurnya tidak pernah tersambung.
+      </p>
+      <p>
+        Artinya, siapa pun yang sampai ke sana harus menyeberangi laut. Homo sapiens melakukannya hingga ke Papua dan
+        Australia setidaknya 50.000 tahun lalu. Itu butuh perahu atau rakit, perbekalan, dan rencana: hal-hal yang hanya
+        mungkin jika pengetahuan dibagi. Juga butuh banyak orang: sebuah simulasi memperkirakan bahwa agar bisa bertahan di
+        tanah baru, pendatang awal Sahul (Papua dan Australia yang dulu menyatu) berjumlah sedikitnya <strong>sekitar
+        1.300 orang</strong>, mungkin datang bertahap dalam beberapa pelayaran.
+      </p>
+      <p class="muted">
+        Bagaimana leluhur Homo floresiensis tiba di Flores lebih dari sejuta tahun lalu masih menjadi teka-teki.
+        Mungkin terbawa rakit alami saat tsunami, mungkin cara lain. Belum ada yang tahu pasti.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: lukisan -->
+  <section class="lukisan">
+    <div class="wrap two reveal">
+      <div>
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Cerita tertua di dinding gua</h2>
+        <p>
+          Di Leang Karampuang, Maros, ada lukisan tiga sosok mirip manusia yang berinteraksi dengan seekor babi hutan
+          Sulawesi. Usianya <strong>setidaknya 51.200 tahun</strong>, salah satu karya seni bercerita tertua yang
+          diketahui di dunia.
+        </p>
+        <p>
+          Bagaimana usianya diketahui? Air yang menetes di dinding gua menumbuhkan lapisan kalsit tipis di atas lukisan.
+          Kalsit itu mengandung sedikit uranium yang meluruh dengan laju yang sudah diketahui, seperti jam alami. Lukisan
+          pasti lebih tua dari lapisan yang menutupinya.
+        </p>
+        <p class="muted">
+          Melukis sebuah cerita berarti menyimpan gagasan di luar kepala. Inilah pembelajaran kolektif yang bisa
+          dilihat dengan mata.
+        </p>
+      </div>
+      <DindingGua />
+    </div>
+  </section>
+
+  <!-- DEEPEN: tangga -->
+  <section class="tangga">
+    <div class="narrow reveal">
+      <span class="eyebrow">Mesin pembelajaran kolektif</span>
+      <h2>Setiap penemuan mempercepat penemuan berikutnya</h2>
+    </div>
+    <div class="narrow">
+      <ol class="steps">
+        {tangga.map((t) => (
+          <li class="reveal">
+            <span class="when">{t.kapan}</span>
+            <strong>{t.apa}</strong>
+            <span class="muted">{t.isi}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- BATAS -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <dl class="open">
+        <div><dt>Kapan bahasa pertama kali muncul?</dt><dd>Kata-kata tidak meninggalkan fosil. Perkiraan para ahli berkisar dari puluhan ribu sampai ratusan ribu tahun lalu.</dd></div>
+        <div><dt>Mengapa Homo floresiensis dan Homo erectus punah?</dt><dd>Kepunahan Homo floresiensis terjadi tidak lama setelah Homo sapiens tiba di kawasan ini. Apakah itu kebetulan, persaingan, atau perubahan alam, masih diperdebatkan.</dd></div>
+        <div><dt>Seperti apa manusia Denisova di Nusantara?</dt><dd>Jejak DNA mereka ada di tubuh jutaan orang hari ini, dan sudah terbaca pada kerangka Bessé berusia 7.200 tahun dari Maros. Tetapi tulang manusia Denisova sendiri belum ditemukan di kawasan ini. Siapa tahu, masih terkubur di salah satu gua kita.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- RINGKAS -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 6 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Satu spesies yang bisa menumpuk pengetahuan lintas generasi, dan karena itu terus berubah lebih cepat daripada evolusi biologis.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks.map((g, i) => (i ? g.toLowerCase() : g)).join(', ')}.</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Setiap hal yang kamu pelajari adalah warisan ribuan generasi. Setiap hal yang kamu bagikan menjadi warisan berikutnya.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <Kuis items={kuis} />
+
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="serif closing">
+        Kamu berdiri di ujung rantai lebih dari sepuluh ribu generasi. Tidak ada satu pun dari mereka yang tahu semua
+        hal, tetapi bersama-sama, mereka membawamu sampai ke sini.
+      </p>
+      <Share text="Lukisan gua tertua yang bercerita ada di Sulawesi, umurnya 51.200 tahun. Ini kisah kenapa manusia bisa sejauh ini:" />
+      <nav class="pn" aria-label="Ambang lain">
+        <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>
+        <a class="panel" href={`/ambang/${next.slug}`} style="text-align:right"><span class="muted">Berikutnya →</span><strong>{next.n}. {next.judul}</strong></a>
+      </nav>
+    </div>
+  </section>
+
+  <Sumber items={sumber} ditinjau="November 2026" />
+  <Komunitas />
+</Base>
+
+<script>
+  // ---------- Model pembelajaran kolektif ----------
+  const svg = document.getElementById('m-svg') as unknown as SVGSVGElement;
+  const inp = document.getElementById('m-p') as HTMLInputElement;
+  const out = document.getElementById('m-pv') as HTMLOutputElement;
+  const note = document.getElementById('m-note') as HTMLElement;
+  const G = 40, NEW = 10, INNOV = 0.06, W = 800, H = 300, PAD = 36;
+
+  function series(p: number) {
+    const k = [NEW];
+    for (let g = 1; g < G; g++) k.push(k[g - 1] * p * (1 + INNOV) + NEW);
+    return k;
+  }
+  function render() {
+    const p = Number(inp.value) / 100;
+    out.textContent = `${inp.value}%`;
+    const k = series(p);
+    const maxV = 300; // di atas ini kurva "melesat keluar" grafik
+    const x = (g: number) => PAD + (g / (G - 1)) * (W - PAD * 2);
+    const y = (v: number) => H - PAD - (Math.min(v, maxV) / maxV) * (H - PAD * 2);
+    const off = k.findIndex((v) => v > maxV);
+    const line = k.map((v, g) => `${g ? 'L' : 'M'}${x(g).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const solo = `M${x(0)},${y(NEW)} L${x(G - 1)},${y(NEW)}`;
+    svg.innerHTML = `
+      <line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" stroke="rgba(255,255,255,.15)"/>
+      <text x="${PAD}" y="${H - 10}" fill="#7c82a3" font-size="13">generasi 1</text>
+      <text x="${W - PAD}" y="${H - 10}" fill="#7c82a3" font-size="13" text-anchor="end">generasi ${G}</text>
+      <text x="${PAD}" y="22" fill="#7c82a3" font-size="13">pengetahuan</text>
+      <path d="${solo}" stroke="#9aa3c7" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+      <text x="${W - PAD}" y="${y(NEW) - 8}" fill="#9aa3c7" font-size="13" text-anchor="end">tanpa mewariskan apa pun</text>
+      <path d="${line} L${x(G - 1)},${H - PAD} L${x(0)},${H - PAD} Z" fill="rgba(201,162,255,.12)"/>
+      <path d="${line}" stroke="#c9a2ff" stroke-width="3" fill="none"/>
+      ${off > 0 ? `<text x="${x(off)}" y="${PAD - 4}" fill="#c9a2ff" font-size="13" text-anchor="middle">↑ melesat keluar grafik</text>` : ''}`;
+    const grow = p * (1 + INNOV) >= 1;
+    note.textContent = grow
+      ? 'Pengetahuan bertumpuk dan terus melesat. Inilah pembelajaran kolektif: yang diwariskan lebih banyak daripada yang hilang.'
+      : p < 0.3
+        ? 'Hampir semua hilang setiap generasi. Setiap generasi seperti memulai dari nol.'
+        : 'Pengetahuan bertambah sedikit, lalu mentok. Terlalu banyak yang hilang di setiap pergantian generasi.';
+  }
+  inp.addEventListener('input', render);
+  render();
+
+  // ---------- Grafik spesies ----------
+  const rows = document.querySelectorAll<HTMLButtonElement>('.bar-row');
+  const infos = document.querySelectorAll<HTMLElement>('.bar-info > div');
+  rows.forEach((r) => r.addEventListener('click', () => {
+    rows.forEach((x) => x.setAttribute('aria-pressed', String(x === r)));
+    infos.forEach((d) => (d.hidden = d.dataset.i !== r.dataset.i));
+  }));
+</script>
+
+<style>
+  .hero6 { min-height: calc(78svh - 60px); display: grid; align-items: center; position: relative; overflow: hidden; padding-bottom: 40px; }
+  .glow { position: absolute; right: -20vmax; top: 50%; width: 64vmax; height: 64vmax; transform: translateY(-50%); background: radial-gradient(circle, rgba(201,162,255,.5) 0, rgba(201,162,255,.12) 30%, transparent 60%); filter: blur(10px); }
+  .hero6 h1 { font-size: clamp(2.6rem, 8vw, 5.6rem); }
+  .hook { font-size: clamp(1.2rem, 2.6vw, 1.6rem); color: var(--ink); max-width: 34ch; }
+  .turn6 p { color: var(--ink-2); }
+  .turn6 p strong, .turn6 p em { color: var(--ink); }
+
+  .model { margin: 40px auto 0; max-width: 900px; }
+  .model-head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; }
+  .model-head h3 { margin-bottom: 4px; }
+  .model-head p { margin: 0; }
+  .slider { display: flex; gap: 12px; align-items: center; font-size: 0.9rem; color: var(--ink-2); }
+  .slider input { width: 180px; accent-color: var(--accent); }
+  .slider output { font-family: var(--font-display); color: var(--accent); min-width: 3.5ch; }
+  #m-svg { width: 100%; height: auto; margin-top: 16px; }
+  .m-note { margin: 8px 0 0; min-height: 3.2em; }
+  .tiny { font-size: 0.8rem; margin: 10px 0 0; }
+
+  .chart { margin-top: 36px; }
+  .axis { display: flex; justify-content: space-between; font-size: 0.75rem; margin-left: 34%; }
+  @media (max-width: 640px) { .axis { margin-left: 0; } }
+  .bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .bar-row { width: 100%; display: grid; grid-template-columns: 34% 1fr; gap: 12px; align-items: center; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 1fr; gap: 6px; } }
+  .bar-row:hover { background: var(--panel); }
+  .bar-row[aria-pressed='true'] { border-color: var(--line); background: var(--panel); }
+  .bar-name { font-size: 0.95rem; }
+  .bar-track { position: relative; height: 14px; background: rgba(255,255,255,.04); border-radius: 7px; }
+  .bar { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 50%, transparent); }
+  .bar.dash { background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 13px); box-shadow: none; opacity: 0.8; }
+  .bar-info { margin-top: 16px; min-height: 96px; }
+  .bar-info p { margin: 8px 0 0; color: var(--ink-2); }
+  .pill { font-size: 0.72rem; padding: 2px 10px; border-radius: 999px; color: #0b0d1c; font-weight: 600; }
+  .k-kuat { background: #7ee0a1; }
+  .k-hipotesis { background: #ffb36b; }
+
+  .laut p { color: var(--ink-2); }
+  .laut p strong { color: var(--ink); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .lukisan p { color: var(--ink-2); }
+  .lukisan p strong { color: var(--ink); }
+
+  .steps { list-style: none; padding: 0; margin: 28px 0 0; position: relative; display: grid; gap: 22px; }
+  .steps::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--accent), #6fe3e1); opacity: 0.5; }
+  .steps li { position: relative; padding-left: 32px; display: grid; gap: 2px; }
+  .steps li::before { content: ''; position: absolute; left: 0; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .steps .when { font-family: var(--font-display); color: var(--accent); font-size: 0.9rem; }
+  .steps strong { font-family: var(--font-display); font-size: 1.25rem; }
+
+  .open { margin: 32px 0 0; display: grid; gap: 22px; }
+  .open dt { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+  .open dd { margin: 4px 0 0; color: var(--ink-2); }
+  .open > div { padding-left: 18px; border-left: 2px solid var(--line); }
+
+  .sum { display: grid; gap: 24px; }
+  .sum h4 { font-family: var(--font-display); color: var(--accent); font-size: 0.95rem; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .sum p { margin: 0; font-size: 1.15rem; }
+
+  .closing { font-size: clamp(1.4rem, 3.4vw, 2.1rem); line-height: 1.35; margin-bottom: 36px; }
+  .tutup .share { justify-content: center; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; text-align: left; }
+  .pn a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
+  .pn strong { font-family: var(--font-display); }
+  @media (max-width: 560px) { .pn { grid-template-columns: 1fr; } }
+  .deni p { color: var(--ink-2); max-width: 68ch; }
+  .deni .besse { border-left: 3px solid #7ee0a1; padding-left: 14px; color: var(--ink); }
+</style>

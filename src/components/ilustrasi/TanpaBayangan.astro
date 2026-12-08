@@ -1,0 +1,34 @@
+---
+// Animasi bergaya: Matahari melintas tepat di atas kepala, bayangan tiang mengecil sampai hilang saat tengah hari.
+---
+<figure class="tb">
+  <svg viewBox="0 0 400 260" role="img" aria-label="Animasi bayangan tiang yang menghilang saat Matahari tepat di atas kepala">
+    <defs>
+      <linearGradient id="tb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a" /><stop offset="1" stop-color="#1d2a55" /></linearGradient>
+      <radialGradient id="tb-sun"><stop offset="0" stop-color="#fffbe6" /><stop offset=".5" stop-color="#ffd166" /><stop offset="1" stop-color="#ffb36b" stop-opacity="0" /></radialGradient>
+    </defs>
+    <rect width="400" height="260" rx="16" fill="url(#tb-sky)" />
+    <path d="M40 200 A160 160 0 0 1 360 200" fill="none" stroke="#ffd166" stroke-opacity=".25" stroke-dasharray="3 6" />
+    <g class="sunpath" style="transform-origin:200px 200px"><circle cx="40" cy="200" r="22" fill="url(#tb-sun)" /></g>
+    <rect x="0" y="200" width="400" height="60" fill="#14203f" />
+    <ellipse class="shadow" cx="200" cy="203" rx="70" ry="4" fill="#05060d" opacity=".7" style="transform-origin:200px 203px" />
+    <rect x="194" y="120" width="12" height="82" rx="2" fill="#cfd6ff" />
+    <circle cx="200" cy="116" r="9" fill="none" stroke="#cfd6ff" stroke-width="3" />
+    <text x="200" y="240" fill="#cfd6ff" font-size="13" text-anchor="middle">tengah hari: bayangan hilang</text>
+  </svg>
+  <figcaption class="muted">Ilustrasi beranimasi. Saat Matahari tepat di atas kepala, benda tegak tidak berbayang ke samping.</figcaption>
+</figure>
+<style>
+  .tb { margin: 0; }
+  .tb svg { width: 100%; height: auto; display: block; }
+  .tb figcaption { font-size: 0.8rem; margin-top: 10px; }
+  .sunpath { animation: arc 8s ease-in-out infinite; }
+  .shadow { animation: shade 8s ease-in-out infinite; }
+  @keyframes arc { 0% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
+  @keyframes shade {
+    0% { transform: translateX(80px) scaleX(1.6); opacity: .7; }
+    50% { transform: translateX(0) scaleX(0.12); opacity: .9; }
+    100% { transform: translateX(-80px) scaleX(1.6); opacity: .7; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sunpath { animation: none; transform: rotate(90deg); } .shadow { animation: none; transform: scaleX(0.12); } }
+</style>

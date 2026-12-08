@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="Komunitas" description="Gabung komunitas Sejarah Besar: anak muda yang suka bertanya tentang alam semesta.">
+  <section style="min-height:calc(80svh - 60px);display:grid;align-items:center">
+    <div class="narrow">
+      <span class="eyebrow">Komunitas</span>
+      <h1 style="font-size:clamp(2.4rem,6vw,4rem)">Tempat bertanya "kok bisa?" bersama-sama.</h1>
+      <p class="lead">
+        Video pendek membuka rasa penasaran. Di komunitas, rasa penasaran itu tumbuh: materi baru lebih dulu,
+        diskusi, tantangan mingguan, dan kesempatan ikut membuat konten.
+      </p>
+      <ul class="lead" style="padding-left:1.2em">
+        <li>Kabar ambang baru begitu terbit</li>
+        <li>Tanya jawab dengan tim dan pengulas sains</li>
+        <li>Laporkan kesalahan dan bantu kami lebih akurat</li>
+      </ul>
+      <p style="margin-top:28px">
+        {SITE.COMMUNITY_URL ? (
+          <a class="btn btn-primary" href={SITE.COMMUNITY_URL} rel="noopener">{SITE.COMMUNITY_LABEL} →</a>
+        ) : (
+          <span class="btn btn-primary" aria-disabled="true">Channel Telegram segera hadir</span>
+        )}
+      </p>
+    </div>
+  </section>
+</Base>

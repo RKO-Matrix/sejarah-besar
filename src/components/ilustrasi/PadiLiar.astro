@@ -1,0 +1,54 @@
+---
+// Padi liar merontokkan bulirnya; padi budidaya menahannya. Data Tianluoshan dari Fuller dkk. (2009).
+const grains = (cx: number, top: number, droop: number) =>
+  Array.from({ length: 16 }, (_, i) => {
+    const side = i % 2 ? 1 : -1, k = Math.floor(i / 2);
+    return { x: cx + side * (8 + k * 2.2) + droop * k * 1.6, y: top + 12 + k * 15, r: side * 28 + droop * 10 };
+  });
+const liar = grains(200, 40, 0.4), budi = grains(600, 50, 2.4);
+---
+<figure class="padi">
+  <svg viewBox="0 0 800 330" role="img" aria-label="Padi liar merontokkan bulirnya, padi budidaya menahan bulirnya sehingga bisa dipanen">
+    <rect width="800" height="330" rx="16" fill="#0b0f1d" />
+    <line x1="400" y1="24" x2="400" y2="300" stroke="rgba(255,255,255,.08)" />
+    <rect x="0" y="276" width="800" height="54" fill="#2a2216" />
+    <!-- padi liar -->
+    <path d="M200,280 C 198,200 196,120 200,40" stroke="#7aa35a" stroke-width="3" fill="none" />
+    <path d="M200,180 C 170,150 150,150 132,160 M200,215 C 232,185 252,185 270,192" stroke="#7aa35a" stroke-width="3" fill="none" />
+    {liar.map((g, i) => (
+      <g class={i % 3 === 0 ? 'jatuh' : ''} style={`animation-delay:${(i % 5) * 0.9}s;--d:${(272 - g.y).toFixed(0)}px`}>
+        <ellipse cx={g.x} cy={g.y} rx="4" ry="8.5" fill="#d8b46a" transform={`rotate(${g.r} ${g.x} ${g.y})`} />
+      </g>
+    ))}
+    {[[150, 290], [182, 295], [236, 288], [262, 297], [214, 300]].map(([x, y]) => <ellipse cx={x} cy={y} rx="4" ry="8" fill="#b48f4c" transform={`rotate(80 ${x} ${y})`} />)}
+    <text x="200" y="320" text-anchor="middle" class="pl">Padi liar: bulir matang rontok sendiri</text>
+    <!-- padi budidaya -->
+    <path d="M600,280 C 598,200 604,110 640,60" stroke="#8fbf62" stroke-width="3.5" fill="none" />
+    <path d="M600,190 C 570,160 550,160 532,170 M600,225 C 632,195 652,195 670,202" stroke="#8fbf62" stroke-width="3" fill="none" />
+    {budi.map((g) => <ellipse cx={g.x} cy={g.y} rx="4.4" ry="9" fill="#f0c86e" transform={`rotate(${g.r} ${g.x} ${g.y})`} />)}
+    <text x="600" y="320" text-anchor="middle" class="pl">Padi budidaya: bulir tetap menempel</text>
+  </svg>
+  <div class="tl">
+    <p class="muted">Di Tianluoshan, Tiongkok, proporsi padi yang bulirnya tidak rontok:</p>
+    <div class="tl-bars">
+      <div><span>± 6.900 tahun lalu</span><div class="bar"><b style="width:27%"></b></div><strong>27%</strong></div>
+      <div><span>± 6.600 tahun lalu</span><div class="bar"><b style="width:39%"></b></div><strong>39%</strong></div>
+    </div>
+  </div>
+</figure>
+<style>
+  .padi { margin: 0; }
+  .padi svg { width: 100%; height: auto; display: block; }
+  .pl { fill: #cfd6ff; font-size: 15px; font-family: var(--font-body); }
+  @media (max-width: 640px) { .pl { font-size: 19px; } }
+  .jatuh { animation: jatuh 4.5s ease-in infinite; }
+  @keyframes jatuh { 0%, 30% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(var(--d, 170px)); opacity: 1; } 100% { transform: translateY(var(--d, 170px)); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .jatuh { animation: none; } }
+  .tl { margin-top: 14px; }
+  .tl p { margin: 0 0 8px; font-size: 0.9rem; }
+  .tl-bars { display: grid; gap: 8px; }
+  .tl-bars > div { display: grid; grid-template-columns: 140px 1fr 48px; gap: 12px; align-items: center; font-size: 0.88rem; color: var(--ink-2); }
+  .tl-bars .bar { height: 12px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .tl-bars .bar b { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .tl-bars strong { font-family: var(--font-display); color: var(--accent); }
+</style>

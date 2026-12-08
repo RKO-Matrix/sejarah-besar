@@ -1,0 +1,92 @@
+---
+// Pohon keluarga: kapan garis keturunan kita berpisah dari makhluk lain.
+// Waktu median dari TimeTree 5 (Kumar dkk. 2022), kecuali bakteri (perkiraan umur LUCA, Moody dkk. 2024).
+type Kerabat = { n: string; t: number; c: string; isi: string; hip?: boolean };
+const kerabat: Kerabat[] = [
+  { n: 'Simpanse', t: 6.5, c: '#c9a2ff', isi: 'Kerabat terdekat kita yang masih hidup. Nenek moyang bersama kita hidup di Afrika.' },
+  { n: 'Orangutan', t: 15.6, c: '#ff9a6a', isi: 'Satu-satunya kera besar Asia, kini hanya di Sumatra dan Kalimantan.' },
+  { n: 'Tarsius', t: 65, c: '#ffd166', isi: 'Primata mungil bermata besar, antara lain hidup di Sulawesi. Garis keturunannya berpisah dari kita sekitar saat dinosaurus punah.' },
+  { n: 'Kucing', t: 89, c: '#f5b8c8', isi: 'Kucing, sapi, dan kelelawar berbagi nenek moyang dengan kita yang hidup di zaman dinosaurus.' },
+  { n: 'Komodo dan ayam', t: 319, c: '#7ee0a1', isi: 'Komodo dan ayam berpisah dari garis keturunan kita di titik yang sama: hewan darat bertelur, lebih dari 300 juta tahun lalu.' },
+  { n: 'Ikan mas', t: 435, c: '#7ac7ff', isi: 'Nenek moyang bersama kita dan ikan bertulang hidup di laut. Tulang belakangmu adalah warisannya.' },
+  { n: 'Karang', t: 682, c: '#ff8a7a', isi: 'Karang adalah hewan, bukan tumbuhan. Garis keturunannya berpisah dari kita sebelum hewan berkerangka muncul.' },
+  { n: 'Jamur', t: 1218, c: '#e3c9a0', isi: 'Mengejutkan: jamur lebih dekat kekerabatannya dengan kita daripada dengan tumbuhan.' },
+  { n: 'Padi dan mangga', t: 1455, c: '#a6e07e', isi: 'Kita dan tumbuhan sama-sama sel kompleks (eukariota). Nenek moyang bersamanya makhluk bersel satu.' },
+  { n: 'Bakteri', t: 4200, c: '#9aa3c7', hip: true, isi: 'Semua makhluk hidup memakai kode genetik yang hampir sama, petunjuk bahwa semuanya berasal dari satu nenek moyang bersama, mungkin sekitar 4,2 miliar tahun lalu.' },
+];
+const W = 900, rowH = 30, top = 24, H = top + (kerabat.length + 1) * rowH + 48;
+const L = 30, R = 700; // R = hari ini
+const T0 = 1, T1 = 5000; // juta tahun
+const X = (t: number) => R - (Math.log10(t / T0) / Math.log10(T1 / T0)) * (R - L);
+const yHuman = top + kerabat.length * rowH;
+const ticks = [{ t: 10, l: '10 juta' }, { t: 100, l: '100 juta' }, { t: 1000, l: '1 miliar' }, { t: 4000, l: '4 miliar' }];
+const fmt = (t: number) => (t >= 1000 ? `${(t / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} miliar` : t < 10 ? `${t.toLocaleString('id-ID')} juta` : `${Math.round(t).toLocaleString('id-ID')} juta`);
+---
+<figure class="pk">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Pohon keluarga: kapan garis keturunan manusia berpisah dari simpanse, orangutan, tarsius, kucing, komodo, ikan, karang, jamur, tumbuhan, dan bakteri">
+    <rect width={W} height={H} rx="14" fill="rgba(255,255,255,.02)" />
+    {ticks.map((k) => (
+      <g>
+        <line x1={X(k.t)} x2={X(k.t)} y1={top - 10} y2={yHuman + 8} stroke="rgba(255,255,255,.07)" />
+        <text x={X(k.t)} y={yHuman + 30} text-anchor="middle" class="tk">{k.l}</text>
+      </g>
+    ))}
+    <text x={R} y={yHuman + 30} text-anchor="middle" class="tk now">hari ini</text>
+    <text x={L} y={yHuman + 46} class="tk">← tahun lalu (skala logaritmik)</text>
+    {kerabat.map((k, i) => {
+      const y = top + i * rowH, x = X(k.t);
+      return (
+        <g class="br" data-i={i} tabindex="0" role="button" aria-label={`${k.n}: berpisah sekitar ${fmt(k.t)} tahun lalu`} style={`--c:${k.c}`}>
+          <rect x={x - 6} y={y - 14} width={W - x} height={rowH} fill="transparent" />
+          <path d={`M${x},${yHuman} L${x},${y} L${R},${y}`} fill="none" stroke-width="2.2" stroke-dasharray={k.hip ? '5 5' : undefined} />
+          <circle cx={x} cy={yHuman} r="4" />
+          <text x={R + 12} y={y + 5} class="nm">{k.n}</text>
+        </g>
+      );
+    })}
+    <path d={`M${L - 6},${yHuman} L${R},${yHuman}`} stroke="#eef0fa" stroke-width="3" />
+    <text x={R + 12} y={yHuman + 5} class="nm you">Kamu</text>
+  </svg>
+  <div class="pk-info" aria-live="polite">
+    {kerabat.map((k, i) => (
+      <div data-i={i} hidden={i !== 0}>
+        <p class="pk-t" style={`color:${k.c}`}>± {fmt(k.t)} tahun lalu</p>
+        <p><strong>{k.n}.</strong> {k.isi}</p>
+      </div>
+    ))}
+    <span class="muted tiny">Ketuk sebuah cabang. Waktu dari TimeTree (median berbagai studi), dibulatkan; garis putus-putus = perkiraan yang masih diperdebatkan.</span>
+  </div>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.pk').forEach((fig) => {
+    const brs = fig.querySelectorAll<SVGGElement>('.br');
+    const infos = fig.querySelectorAll<HTMLElement>('.pk-info > div');
+    const pick = (i: number) => {
+      brs.forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
+      infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+    };
+    brs.forEach((b) => {
+      b.addEventListener('click', () => pick(Number(b.dataset.i)));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(Number(b.dataset.i)); } });
+    });
+    pick(0);
+  });
+</script>
+<style>
+  .pk { margin: 0; }
+  .pk svg { width: 100%; height: auto; display: block; }
+  .br { cursor: pointer; outline: none; }
+  .br path { stroke: var(--c); opacity: 0.45; transition: opacity 0.25s, stroke-width 0.25s; }
+  .br circle { fill: var(--c); opacity: 0.6; }
+  .br .nm { fill: #b6bbd4; font-size: 15px; font-family: var(--font-body); }
+  .br.on path, .br:hover path, .br:focus-visible path { opacity: 1; stroke-width: 3.5; }
+  .br.on circle { opacity: 1; r: 6; }
+  .br.on .nm { fill: #fff; font-weight: 600; }
+  .nm.you { fill: #fff; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+  .tk { fill: #7c82a3; font-size: 12px; font-family: var(--font-body); }
+  .tk.now { fill: #eef0fa; }
+  @media (max-width: 640px) { .br .nm { font-size: 18.5px; } .nm.you { font-size: 21px; } .tk { font-size: 16px; } }
+  .pk-info { margin-top: 12px; min-height: 120px; }
+  .pk-info p { margin: 0 0 4px; color: var(--ink-2); }
+  .pk-t { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; }
+</style>

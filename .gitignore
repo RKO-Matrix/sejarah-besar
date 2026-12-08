@@ -1,0 +1,17 @@
+# hasil build & dependensi (dibuat ulang otomatis)
+node_modules/
+dist/
+.astro/
+
+# rahasia & berkas lokal — jangan pernah di-commit
+.env
+.env.*
+*.key
+*.pem
+
+# sistem / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

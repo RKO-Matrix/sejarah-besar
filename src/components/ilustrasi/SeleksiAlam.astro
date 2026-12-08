@@ -1,0 +1,184 @@
+---
+// Permainan seleksi alam: pemain (atau "burung komputer") memakan kumbang yang paling mudah terlihat.
+// Kumbang yang selamat berkembang biak; anaknya mewarisi warna induk dengan sedikit variasi acak (mutasi).
+// Model sangat sederhana, untuk menunjukkan logika seleksi alam, bukan meniru spesies tertentu.
+---
+<figure class="sel">
+  <div class="sel-top">
+    <p class="sel-stat"><span>Generasi <b class="s-gen">1</b></span><span>Dimakan <b class="s-eat">0</b>/10</span></p>
+    <div class="sel-btns">
+      <button type="button" class="s-bg" aria-pressed="false">Latar: pasir hitam</button>
+      <button type="button" class="s-auto">Burung otomatis ×10</button>
+      <button type="button" class="s-reset">Ulang</button>
+    </div>
+  </div>
+  <svg class="s-field" viewBox="0 0 800 440" role="application" aria-label="Lapangan permainan: ketuk kumbang untuk memakannya">
+    <g class="s-ground"></g>
+    <g class="s-bugs"></g>
+  </svg>
+  <div class="sel-chart">
+    <svg viewBox="0 0 800 120" aria-hidden="true">
+      <rect width="800" height="120" rx="10" fill="rgba(255,255,255,.03)" />
+      <line class="s-target" x1="40" x2="790" stroke="#7ee0a1" stroke-dasharray="6 6" />
+      <polyline class="s-line" fill="none" stroke="#ffd166" stroke-width="2.5" />
+      <g class="s-dots"></g>
+      <text x="10" y="18" class="c-lb">terang</text>
+      <text x="10" y="114" class="c-lb">gelap</text>
+    </svg>
+    <p class="muted tiny">Garis kuning: rata-rata warna kumbang per generasi. Garis hijau putus-putus: warna latar.</p>
+  </div>
+  <figcaption class="sel-msg" aria-live="polite">Kamu burung yang lapar. Ketuk 10 kumbang yang paling mudah kamu lihat.</figcaption>
+</figure>
+
+<script>
+  type Bug = { g: number; x: number; y: number; r: number; dead: boolean };
+  const N = 20, EAT = 10;
+  const BG = { hitam: 0.16, putih: 0.86 } as const;
+  const shade = (g: number) => `hsl(32, 18%, ${(6 + g * 84).toFixed(1)}%)`;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+  document.querySelectorAll<HTMLElement>('.sel').forEach((fig) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const ground = fig.querySelector('.s-ground')!;
+    const bugsG = fig.querySelector('.s-bugs')!;
+    const genEl = fig.querySelector('.s-gen')!, eatEl = fig.querySelector('.s-eat')!;
+    const msg = fig.querySelector<HTMLElement>('.sel-msg')!;
+    const bgBtn = fig.querySelector<HTMLButtonElement>('.s-bg')!;
+    const autoBtn = fig.querySelector<HTMLButtonElement>('.s-auto')!;
+    const line = fig.querySelector<SVGPolylineElement>('.s-line')!;
+    const dots = fig.querySelector('.s-dots')!;
+    const target = fig.querySelector<SVGLineElement>('.s-target')!;
+    let bg: keyof typeof BG = 'hitam';
+    let bugs: Bug[] = [], gen = 1, eaten = 0, busy = false, history: number[] = [];
+
+    const place = (): [number, number] => {
+      for (let k = 0; k < 40; k++) {
+        const x = 30 + Math.random() * 740, y = 30 + Math.random() * 380;
+        if (bugs.every((b) => b.dead || Math.hypot(b.x - x, b.y - y) > 46)) return [x, y];
+      }
+      return [30 + Math.random() * 740, 30 + Math.random() * 380];
+    };
+    const drawGround = () => {
+      ground.innerHTML = '';
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('width', '800'); r.setAttribute('height', '440'); r.setAttribute('rx', '14'); r.setAttribute('fill', shade(BG[bg]));
+      ground.appendChild(r);
+      for (let i = 0; i < 520; i++) {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', (Math.random() * 800).toFixed(1)); c.setAttribute('cy', (Math.random() * 440).toFixed(1));
+        c.setAttribute('r', (0.8 + Math.random() * 3.2).toFixed(1));
+        c.setAttribute('fill', shade(clamp(BG[bg] + gauss() * 0.13)));
+        ground.appendChild(c);
+      }
+      target.setAttribute('y1', String(110 - BG[bg] * 100)); target.setAttribute('y2', String(110 - BG[bg] * 100));
+    };
+    const drawBugs = () => {
+      bugsG.innerHTML = '';
+      bugs.forEach((b, i) => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'bug'); g.setAttribute('data-i', String(i));
+        g.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.r.toFixed(0)})`);
+        const col = shade(b.g), edge = shade(clamp(b.g - 0.12));
+        g.innerHTML =
+          `<circle r="24" fill="transparent"/>` +
+          `<path d="M-13,-4 L-20,-10 M-13,4 L-21,4 M-12,11 L-18,18 M13,-4 L20,-10 M13,4 L21,4 M12,11 L18,18" stroke="${edge}" stroke-width="2.2" stroke-linecap="round"/>` +
+          `<circle cy="-17" r="7" fill="${edge}"/>` +
+          `<ellipse rx="14" ry="18" cy="2" fill="${col}"/>` +
+          `<line y1="-14" y2="19" stroke="${edge}" stroke-width="1.4"/>`;
+        bugsG.appendChild(g);
+      });
+    };
+    const chart = () => {
+      const pts = history.map((m, i) => `${40 + i * (750 / Math.max(10, history.length - 1))},${(110 - m * 100).toFixed(1)}`);
+      line.setAttribute('points', pts.join(' '));
+      dots.innerHTML = pts.map((p) => { const [x, y] = p.split(','); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffd166"/>`; }).join('');
+    };
+    const mean = () => { const live = bugs.filter((b) => !b.dead); return live.reduce((s, b) => s + b.g, 0) / live.length; };
+    const start = () => {
+      gen = 1; eaten = 0; bugs = [];
+      for (let i = 0; i < N; i++) { const [x, y] = place(); bugs.push({ g: clamp(0.5 + gauss() * 0.13), x, y, r: Math.random() * 360, dead: false }); }
+      history = [mean()];
+      drawGround(); drawBugs(); chart(); stat();
+      msg.textContent = 'Kamu burung yang lapar. Ketuk 10 kumbang yang paling mudah kamu lihat.';
+    };
+    const stat = () => { genEl.textContent = String(gen); eatEl.textContent = String(eaten); };
+    const breed = () => {
+      const parents = bugs.filter((b) => !b.dead);
+      bugs = [];
+      parents.forEach((p) => { for (let k = 0; k < 2; k++) { const [x, y] = place(); bugs.push({ g: clamp(p.g + gauss() * 0.06), x, y, r: Math.random() * 360, dead: false }); } });
+      gen++; eaten = 0;
+      history.push(mean());
+      drawBugs(); chart(); stat();
+      const diff = Math.abs(mean() - BG[bg]);
+      msg.textContent = diff < 0.12
+        ? 'Lihat: kumbang makin sulit ditemukan. Tidak ada kumbang yang berubah warna selama hidupnya; yang berubah adalah populasinya.'
+        : `Generasi ${gen}. Kumbang yang selamat mewariskan warnanya, dengan sedikit variasi. Lanjutkan berburu.`;
+    };
+    const eat = (i: number) => {
+      const b = bugs[i];
+      if (!b || b.dead || eaten >= EAT) return;
+      b.dead = true; eaten++;
+      const el = bugsG.querySelector(`[data-i="${i}"]`); el?.classList.add('gone');
+      stat();
+      if (eaten >= EAT) { busy = true; setTimeout(() => { breed(); busy = false; }, 650); }
+    };
+    bugsG.addEventListener('click', (e) => {
+      if (busy) return;
+      const g = (e.target as Element).closest('.bug') as SVGGElement | null;
+      if (g) eat(Number(g.dataset.i));
+    });
+    const autoRound = () => new Promise<void>((res) => {
+      // Burung lebih mudah melihat kumbang yang kontras dengan latar.
+      const pick = () => {
+        const live = bugs.map((b, i) => ({ b, i })).filter((o) => !o.b.dead);
+        const w = live.map((o) => Math.pow(Math.abs(o.b.g - BG[bg]) + 0.04, 2));
+        let r = Math.random() * w.reduce((s, v) => s + v, 0);
+        for (let k = 0; k < live.length; k++) { r -= w[k]; if (r <= 0) return live[k].i; }
+        return live[live.length - 1].i;
+      };
+      const tick = () => {
+        if (eaten < EAT) { eat(pick()); setTimeout(tick, 70); }
+        else setTimeout(res, 750);
+      };
+      tick();
+    });
+    autoBtn.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true; autoBtn.disabled = true;
+      for (let k = 0; k < 10; k++) {
+        await autoRound();
+        busy = true;
+      }
+      busy = false; autoBtn.disabled = false;
+    });
+    bgBtn.addEventListener('click', () => {
+      if (busy) return;
+      bg = bg === 'hitam' ? 'putih' : 'hitam';
+      bgBtn.textContent = `Latar: pasir ${bg}`;
+      bgBtn.setAttribute('aria-pressed', String(bg === 'putih'));
+      drawGround();
+      msg.textContent = `Latar berganti menjadi pasir ${bg}. Kumbang yang tadinya tersamar kini mencolok. Teruskan berburu dan lihat populasinya menyesuaikan diri.`;
+    });
+    fig.querySelector('.s-reset')!.addEventListener('click', () => { if (!busy) start(); });
+    start();
+  });
+</script>
+
+<style>
+  .sel { margin: 0; }
+  .sel-top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sel-stat { display: flex; gap: 18px; margin: 0; color: var(--ink-2); }
+  .sel-stat b { font-family: var(--font-display); color: var(--accent); font-size: 1.2rem; }
+  .sel-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sel-btns button { font: inherit; font-size: 0.88rem; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  .sel-btns button:hover { border-color: var(--ink-3); }
+  .sel-btns button:disabled { opacity: 0.5; cursor: default; }
+  .s-field { width: 100%; height: auto; display: block; border-radius: 14px; touch-action: manipulation; }
+  .s-field :global(.bug) { cursor: crosshair; transition: opacity 0.35s, transform 0.35s; }
+  .s-field :global(.bug.gone) { opacity: 0; pointer-events: none; }
+  .sel-chart { margin-top: 14px; }
+  .sel-chart svg { width: 100%; height: auto; display: block; }
+  .c-lb { fill: #7c82a3; font-size: 12px; font-family: var(--font-body); }
+  .sel-msg { margin-top: 10px; color: var(--ink); min-height: 3em; }
+</style>

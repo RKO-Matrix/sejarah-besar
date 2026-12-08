@@ -1,0 +1,158 @@
+---
+// Penampang selatan → utara melintasi Palung Jawa dan Pulau Jawa.
+// Jarak mendatar dan kedalaman berskala sama (1 satuan = 1 km); laut dan gunung dibesarkan agar terlihat.
+// Laju penunjaman ± 5,5 cm/tahun (5–6 cm/tahun, dibulatkan).
+const SEA = 92; // permukaan laut
+const TRENCH = 210;
+// Garis atas lempeng yang menunjam (dipakai juga untuk jalur penanda waktu).
+const slabTop = `M0,${SEA + 10} L${TRENCH - 40},${SEA + 12} C ${TRENCH + 20},${SEA + 14} ${TRENCH + 160},${SEA + 40} ${TRENCH + 310},${SEA + 108} S ${TRENCH + 520},${SEA + 300} ${TRENCH + 600},${SEA + 380}`;
+const slabMid = `M0,${SEA + 42} L${TRENCH - 40},${SEA + 44} C ${TRENCH + 30},${SEA + 48} ${TRENCH + 160},${SEA + 76} ${TRENCH + 290},${SEA + 138} S ${TRENCH + 500},${SEA + 330} ${TRENCH + 572},${SEA + 400}`;
+const ARC = TRENCH + 310; // gunung api: tepat di atas lempeng yang mencapai ± 100 km
+const stops = [
+  { t: 0, label: 'Hari ini' },
+  { t: 70, label: 'Seumur hidup manusia (± 70 tahun)' },
+  { t: 1200, label: 'Sejak Borobudur dibangun (± 1.200 tahun)' },
+  { t: 74000, label: 'Sejak letusan Toba (± 74.000 tahun)' },
+  { t: 1e6, label: '1 juta tahun' },
+  { t: 1e7, label: '10 juta tahun' },
+];
+---
+<figure class="sub" data-stops={JSON.stringify(stops.map((s) => s.t))}>
+  <svg viewBox="0 0 900 400" role="img" aria-label="Penampang lempeng Indo-Australia yang menyusup di bawah Pulau Jawa, dengan gunung api di atasnya">
+    <defs>
+      <linearGradient id="sb-mantle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1d1a" /><stop offset="1" stop-color="#5a2416" /></linearGradient>
+      <linearGradient id="sb-slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f5d8a" /><stop offset="1" stop-color="#2a3b5c" /></linearGradient>
+      <linearGradient id="sb-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4f86" /><stop offset="1" stop-color="#123459" /></linearGradient>
+      <radialGradient id="sb-melt"><stop offset="0" stop-color="#ffd166" /><stop offset="1" stop-color="#ff6b3d" stop-opacity="0" /></radialGradient>
+      <clipPath id="sb-clip"><rect width="900" height="400" rx="16" /></clipPath>
+    </defs>
+    <g clip-path="url(#sb-clip)">
+      <rect width="900" height="400" fill="#0b1026" />
+      <!-- mantel -->
+      <rect x="0" y={SEA + 6} width="900" height={400 - SEA} fill="url(#sb-mantle)" />
+      <!-- kerak benua Sunda (Jawa) -->
+      <path d={`M${TRENCH - 6},${SEA + 4} C ${TRENCH + 80},${SEA + 2} ${TRENCH + 200},${SEA - 2} ${TRENCH + 250},${SEA - 6} L900,${SEA - 6} L900,${SEA + 46} L${TRENCH + 330},${SEA + 46} C ${TRENCH + 200},${SEA + 46} ${TRENCH + 80},${SEA + 22} ${TRENCH - 6},${SEA + 8} Z`} fill="#6b5a45" />
+      <!-- laut: selatan (Samudra Hindia) dan utara (Laut Jawa) -->
+      <path d={`M0,${SEA} L${TRENCH - 40},${SEA} L${TRENCH - 40},${SEA + 10} L${TRENCH},${SEA + 16} L${TRENCH + 120},${SEA + 3} L${TRENCH + 250},${SEA} Z`} fill="url(#sb-sea)" />
+      <rect x={TRENCH + 400} y={SEA - 6} width={500} height="4" fill="url(#sb-sea)" />
+      <!-- Pulau Jawa dan gunung api (dibesarkan) -->
+      <path d={`M${TRENCH + 250},${SEA - 6} C ${TRENCH + 270},${SEA - 14} ${TRENCH + 290},${SEA - 16} ${ARC - 22},${SEA - 18} L${ARC},${SEA - 50} L${ARC + 22},${SEA - 18} C ${TRENCH + 360},${SEA - 14} ${TRENCH + 385},${SEA - 10} ${TRENCH + 400},${SEA - 6} Z`} fill="#4f7a4a" />
+      <path d={`M${ARC - 22},${SEA - 18} L${ARC},${SEA - 50} L${ARC + 22},${SEA - 18} Z`} fill="#7b6a58" />
+      <g class="plume"><circle cx={ARC} cy={SEA - 58} r="7" /><circle cx={ARC + 8} cy={SEA - 70} r="9" /><circle cx={ARC + 18} cy={SEA - 84} r="11" /></g>
+      <!-- lempeng yang menunjam -->
+      <path d={`${slabTop} L${TRENCH + 545},${SEA + 420} C ${TRENCH + 460},${SEA + 330} ${TRENCH + 360},${SEA + 210} ${TRENCH + 270},${SEA + 165} C ${TRENCH + 160},${SEA + 112} ${TRENCH + 40},${SEA + 82} ${TRENCH - 40},${SEA + 76} L0,${SEA + 74} Z`} fill="url(#sb-slab)" />
+      <path class="flow" d={slabMid} fill="none" stroke="#9fc1ff" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="14 18" />
+      <path id="sb-track" d={slabMid} fill="none" stroke="none" />
+      <!-- lelehan dan magma naik -->
+      <ellipse cx={ARC - 4} cy={SEA + 118} rx="30" ry="16" fill="url(#sb-melt)" />
+      <g class="magma">
+        {[0, 1, 2, 3].map((i) => <circle cx={ARC - 6 + (i % 2) * 8} cy={SEA + 110} r={4 - (i % 2)} style={`animation-delay:${-i * 1.1}s`} />)}
+      </g>
+      <!-- gempa di bidang pertemuan -->
+      {[[TRENCH + 40, SEA + 22], [TRENCH + 110, SEA + 38], [TRENCH + 180, SEA + 60]].map(([x, y], i) => (
+        <g class="eq" style={`animation-delay:${i * 0.9}s`} transform={`translate(${x} ${y})`}>
+          <path d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z" fill="#fff3b0" />
+        </g>
+      ))}
+      <!-- penanda waktu: sepotong dasar laut yang kita ikuti -->
+      <g id="sb-mark"><circle r="9" fill="#7ee0a1" opacity="0.25" /><circle r="5" fill="#7ee0a1" /></g>
+      <!-- garis kedalaman 100 km -->
+      <line x1={ARC + 40} y1={SEA + 108} x2={ARC + 120} y2={SEA + 108} stroke="#cfd6ff" stroke-dasharray="3 4" opacity="0.6" />
+      <text x={ARC + 126} y={SEA + 112} class="lb">± 100 km</text>
+      <!-- label -->
+      <text x="16" y="28" class="lb dim">SELATAN</text>
+      <text x="884" y="28" class="lb dim" text-anchor="end">UTARA</text>
+      <text x="70" y={SEA - 12} class="lb">Samudra Hindia</text>
+      <text x={TRENCH} y={SEA + 34} class="lb red" text-anchor="middle">Palung Jawa</text>
+      <text x={ARC} y={SEA - 100} class="lb" text-anchor="middle">gunung api</text>
+      <text x={TRENCH + 330} y={SEA + 28} class="lb dark">Jawa (Lempeng Sunda)</text>
+      <text x="40" y={SEA + 62} class="lb">Lempeng Indo-Australia</text>
+      <text x={ARC + 32} y={SEA + 150} class="lb warm">batuan meleleh</text>
+      <text x="720" y="380" class="lb dim">mantel</text>
+    </g>
+  </svg>
+  <div class="sub-ctl">
+    <label class="slider">
+      <span>Waktu</span>
+      <input class="sb-in" type="range" min="0" max={stops.length - 1} value="0" step="1" aria-label="Waktu yang berlalu" />
+    </label>
+    <div class="sub-read" aria-live="polite">
+      {stops.map((s, i) => <span data-i={i} hidden={i !== 0}>{s.label}</span>)}
+      <strong class="sb-km">0 cm</strong>
+      <span class="muted sb-note">Titik hijau: sepotong dasar laut. Geser waktunya dan lihat ke mana ia pergi.</span>
+    </div>
+  </div>
+  <figcaption class="muted">
+    Penampang selatan Jawa. Jarak mendatar dan kedalaman digambar dengan skala yang sama; laut dan gunung dibesarkan agar
+    terlihat. Laju penunjaman di Palung Jawa sekitar 5–6 cm per tahun.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.sub').forEach((fig) => {
+    const stops: number[] = JSON.parse(fig.dataset.stops!);
+    const inp = fig.querySelector<HTMLInputElement>('.sb-in')!;
+    const track = fig.querySelector<SVGPathElement>('#sb-track')!;
+    const mark = fig.querySelector<SVGGElement>('#sb-mark')!;
+    const km = fig.querySelector<HTMLElement>('.sb-km')!;
+    const labels = fig.querySelectorAll<HTMLElement>('.sub-read [data-i]');
+    const RATE = 0.055; // meter per tahun
+    const START = 60; // km dari tepi kiri, di dasar Samudra Hindia
+    const fmt = (m: number) => {
+      if (m < 1000) return `± ${Math.round(m).toLocaleString('id-ID')} meter`;
+      return `± ${(Math.round(m / 100) / 10).toLocaleString('id-ID')} km`;
+    };
+    let cur = START;
+    let raf = 0;
+    const place = (L: number) => {
+      const p = track.getPointAtLength(L);
+      mark.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    };
+    const render = () => {
+      const i = Number(inp.value);
+      const m = stops[i] * RATE;
+      labels.forEach((l) => (l.hidden = Number(l.dataset.i) !== i));
+      km.textContent = m === 0 ? 'Titik hijau masih di dasar laut' : `${fmt(m)} menyusup ke arah Jawa`;
+      const target = Math.min(START + m / 1000, track.getTotalLength() - 4);
+      const from = cur;
+      const t0 = performance.now();
+      cancelAnimationFrame(raf);
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 900);
+        cur = from + (target - from) * (1 - Math.pow(1 - k, 3));
+        place(cur);
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    inp.addEventListener('input', render);
+    place(START);
+    render();
+  });
+</script>
+
+<style>
+  .sub { margin: 0; }
+  .sub svg { width: 100%; height: auto; display: block; }
+  .lb { fill: #e7ebff; font-size: 14px; font-family: var(--font-body); paint-order: stroke; stroke: rgba(6, 8, 20, 0.85); stroke-width: 4px; }
+  .lb.dim { fill: #9aa3c7; font-size: 12px; letter-spacing: 0.16em; }
+  .lb.red { fill: #ff9a8a; }
+  .lb.warm { fill: #ffd166; }
+  .lb.dark { fill: #f3ead8; }
+  @media (max-width: 640px) { .lb { font-size: 19px; } .lb.dim { font-size: 15px; } }
+  .flow { animation: flow 3s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -64; } }
+  .magma circle { fill: #ffb347; animation: rise 4.4s ease-in infinite; }
+  @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-150px); opacity: 0; } }
+  .plume circle { fill: #9aa3c7; opacity: 0.35; animation: puff 5s ease-in-out infinite; }
+  @keyframes puff { 50% { opacity: 0.6; } }
+  .eq { opacity: 0; animation: quake 3s ease-out infinite; }
+  @keyframes quake { 0% { opacity: 0; } 8% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  .sub-ctl { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-top: 16px; }
+  .sub-read { display: grid; gap: 2px; }
+  .sub-read [data-i] { color: var(--ink-2); font-size: 0.95rem; }
+  .sb-km { font-family: var(--font-display); font-size: clamp(1.3rem, 3.4vw, 1.8rem); color: #7ee0a1; line-height: 1.2; }
+  .sb-note { font-size: 0.8rem; }
+  .sub figcaption { font-size: 0.8rem; margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .flow, .magma circle, .plume circle, .eq { animation: none; } .eq { opacity: 1; } .magma circle { opacity: 0.8; } }
+</style>

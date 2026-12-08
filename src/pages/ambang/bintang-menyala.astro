@@ -1,0 +1,443 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import Kuis from '../../components/Kuis.astro';
+import Sumber from '../../components/Sumber.astro';
+import Rasi from '../../components/ilustrasi/Rasi.astro';
+import PenampangMatahari from '../../components/ilustrasi/PenampangMatahari.astro';
+import TanpaBayangan from '../../components/ilustrasi/TanpaBayangan.astro';
+import { AMBANG } from '../../data/ambang';
+import '../../styles/ambang.css';
+
+const a = AMBANG[1];
+const prev = AMBANG[0];
+const next = AMBANG[2];
+
+// Tiga dugaan sumber energi Matahari; lama bertahan (tahun), skala logaritmik.
+const dugaan = [
+  { apa: 'Kalau Matahari batu bara yang terbakar', th: 5e3, label: 'beberapa ribu tahun', warna: '#9aa3c7' },
+  { apa: 'Kalau Matahari hanya mengerut oleh gravitasi', th: 3e7, label: 'puluhan juta tahun', warna: '#ffb36b' },
+  { apa: 'Fusi nuklir (yang sebenarnya terjadi)', th: 1e10, label: '± 10 miliar tahun', warna: '#ffd166' },
+];
+const LOGMAX = 10.3;
+
+// Massa bintang (dalam massa Matahari) → umur, warna, nasib. Angka dibulatkan dari model evolusi bintang.
+const massa = [
+  { m: '0,1', nama: 'Katai merah', umur: 'triliunan tahun', th: 5e12, suhu: '± 2.700 °C', terang: '± seperseribu Matahari', warna: '#ff7a59', r: 16,
+    akhir: 'Kelak menjadi katai putih. Tetapi umurnya begitu panjang sehingga belum satu pun katai merah sempat mati sejak alam semesta lahir.', contoh: 'Contoh: Proxima Centauri, bintang terdekat setelah Matahari.' },
+  { m: '1', nama: 'Bintang seperti Matahari', umur: '± 10 miliar tahun', th: 1e10, suhu: '± 5.500 °C', terang: '1 kali Matahari', warna: '#fff1c1', r: 30,
+    akhir: 'Mengembang menjadi raksasa merah, melepas lapisan luarnya, lalu menyisakan katai putih seukuran Bumi.', contoh: 'Matahari kita sudah berumur ± 4,6 miliar tahun, kira-kira separuh jalan.' },
+  { m: '3', nama: 'Bintang putih-biru', umur: 'beberapa ratus juta tahun', th: 4e8, suhu: '± 12.000 °C', terang: 'puluhan kali Matahari', warna: '#e4ecff', r: 42,
+    akhir: 'Raksasa merah, lalu katai putih. Sebelum padam, ia menebar karbon dan nitrogen ke ruang angkasa.', contoh: '' },
+  { m: '10', nama: 'Bintang biru besar', umur: '± 20 juta tahun', th: 2e7, suhu: '± 25.000 °C', terang: 'ribuan kali Matahari', warna: '#c9d8ff', r: 58,
+    akhir: 'Meledak sebagai supernova. Intinya runtuh menjadi bintang neutron: bola selebar kota yang massanya lebih besar dari Matahari.', contoh: '' },
+  { m: '25', nama: 'Raksasa biru', umur: '± 7 juta tahun', th: 7e6, suhu: '± 35.000 °C', terang: 'puluhan ribu kali Matahari', warna: '#adc4ff', r: 74,
+    akhir: 'Supernova, lalu menyisakan bintang neutron atau lubang hitam. Batas di antara keduanya masih diteliti.', contoh: '' },
+  { m: '60', nama: 'Raksasa biru ekstrem', umur: '± 3–4 juta tahun', th: 3.5e6, suhu: '± 45.000 °C', terang: 'ratusan ribu kali Matahari', warna: '#9db8ff', r: 90,
+    akhir: 'Kemungkinan besar berakhir sebagai lubang hitam, dengan atau tanpa ledakan. Masih diteliti.', contoh: '' },
+];
+const LMIN = 6, LMAX = 13;
+const lpos = (th: number) => ((Math.log10(th) - LMIN) / (LMAX - LMIN)) * 100;
+
+const crux = [
+  { n: 'Acrux', ra: 12.4433, dec: -63.099, mag: 0.76, warna: '#dfe8ff', label: 'Acrux', lx: 16, ly: 5, anchor: 'start' as const },
+  { n: 'Mimosa', ra: 12.7954, dec: -59.689, mag: 1.25, warna: '#dfe8ff', label: 'Gubuk Penceng', lx: -22, ly: 5, anchor: 'end' as const },
+  { n: 'Gacrux', ra: 12.5194, dec: -57.113, mag: 1.64, warna: '#ffb08a', label: 'Gacrux, raksasa merah', ly: -16 },
+  { n: 'Delta Crucis', ra: 12.2524, dec: -58.749, mag: 2.79 },
+  { n: 'Epsilon Crucis', ra: 12.356, dec: -60.401, mag: 3.59 },
+  { n: 'Alpha Centauri', ra: 14.6601, dec: -60.834, mag: -0.27, warna: '#fff1c1', label: 'α Centauri · 4,37 tahun cahaya', lx: -20, ly: 30, anchor: 'start' as const },
+  { n: 'Beta Centauri', ra: 14.0637, dec: -60.373, mag: 0.61, warna: '#dfe8ff', label: 'β Centauri', ly: -18 },
+];
+const orion = [
+  { n: 'Betelgeuse', ra: 5.9195, dec: 7.407, mag: 0.5, warna: '#ffa56b', label: 'Betelgeuse', ly: -16 },
+  { n: 'Bellatrix', ra: 5.4189, dec: 6.35, mag: 1.64 },
+  { n: 'Alnitak', ra: 5.6793, dec: -1.943, mag: 1.77, warna: '#dfe8ff' },
+  { n: 'Alnilam', ra: 5.6036, dec: -1.202, mag: 1.69, warna: '#dfe8ff', label: 'Lintang Waluku', lx: 70, ly: -10, anchor: 'start' as const },
+  { n: 'Mintaka', ra: 5.5334, dec: -0.299, mag: 2.23, warna: '#dfe8ff' },
+  { n: 'Saiph', ra: 5.7959, dec: -9.67, mag: 2.09 },
+  { n: 'Rigel', ra: 5.2423, dec: -8.202, mag: 0.13, warna: '#c9d8ff', label: 'Rigel', ly: 26 },
+  { n: 'Nebula Orion', ra: 5.588, dec: -5.391, mag: 3.6, warna: '#ff9ecf', label: 'Nebula Orion: bintang sedang lahir', lx: 14, ly: 4, anchor: 'start' as const },
+];
+
+const kuis = [
+  { q: 'Dari mana Matahari mendapat energinya?',
+    o: ['Gas yang terbakar seperti api kompor', 'Fusi nuklir: inti hidrogen menyatu menjadi helium', 'Gravitasi yang membuatnya terus mengerut'], a: 1,
+    e: 'Kalau Matahari terbakar seperti batu bara, ia akan padam dalam beberapa ribu tahun. Fusi nuklir membuatnya bisa bersinar sekitar 10 miliar tahun.' },
+  { q: 'Bintang mana yang hidup paling lama?',
+    o: ['Raksasa biru, 25 kali massa Matahari', 'Matahari', 'Katai merah kecil'], a: 2,
+    e: 'Bintang besar membakar bahan bakarnya jauh lebih boros. Katai merah sangat hemat, sehingga bisa hidup triliunan tahun.' },
+  { q: 'Siapa yang pertama menunjukkan bahwa bintang terutama terbuat dari hidrogen dan helium?',
+    o: ['Isaac Newton', 'Cecilia Payne', 'Albert Einstein'], a: 1,
+    e: 'Cecilia Payne membuktikannya dalam disertasinya pada 1925. Awalnya banyak astronom ragu, tetapi ia benar.' },
+  { q: 'Para pelaut dan petani memakai rasi Gubuk Penceng untuk…',
+    o: ['Menunjuk arah selatan', 'Meramal gempa bumi', 'Mengukur jarak ke bintang'], a: 0,
+    e: 'Garis panjang Gubuk Penceng, jika diteruskan sekitar empat setengah kali panjangnya, mengarah ke kutub selatan langit.' },
+];
+
+const sumber = [
+  { t: 'Payne, C. H. (1925). Stellar Atmospheres. Disertasi, Radcliffe College / Harvard Observatory Monographs 1.', u: 'https://ui.adsabs.harvard.edu/abs/1925PhDT.........1P', n: 'Bintang terutama terdiri dari hidrogen dan helium.' },
+  { t: 'Eddington, A. S. (1920). The Internal Constitution of the Stars. Nature 106, 14–20.', u: 'https://doi.org/10.1038/106014a0', n: 'Gagasan awal bahwa bintang bersinar karena hidrogen menyatu menjadi helium.' },
+  { t: 'Bethe, H. A. (1939). Energy Production in Stars. Physical Review 55, 434–456.', u: 'https://doi.org/10.1103/PhysRev.55.434', n: 'Reaksi fusi di dalam bintang.' },
+  { t: 'Borexino Collaboration (2014). Neutrinos from the primary proton–proton fusion process in the Sun. Nature 512, 383–386.', u: 'https://doi.org/10.1038/nature13702', n: 'Neutrino dari reaksi fusi utama di inti Matahari.' },
+  { t: 'Mitalas, R. & Sills, K. R. (1992). On the photon diffusion time scale for the Sun. Astrophysical Journal 401, 759.', u: 'https://doi.org/10.1086/172103', n: 'Energi butuh ± 170.000 tahun untuk keluar dari zona radiasi.' },
+  { t: 'NASA Marshall Space Flight Center, Solar Physics. The Solar Interior (arsip).', u: 'https://webarchive.library.unt.edu/web/20130214215432/http:/solarscience.msfc.nasa.gov/interior.shtml', n: 'Zona konveksi: ± 30% bagian terluar Matahari, mulai ± 200.000 km di bawah permukaan.' },
+  { t: 'NASA Goddard. Sun Fact Sheet.', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html', n: 'Suhu inti dan permukaan, daya pancar, massa Matahari.' },
+  { t: 'Bromm, V. & Larson, R. B. (2004). The First Stars. Annual Review of Astronomy and Astrophysics 42, 79–118.', u: 'https://doi.org/10.1146/annurev.astro.42.053102.134034', n: 'Bintang pertama: waktu, massa, komposisi.' },
+  { t: 'Carniani, S. et al. (2024). Spectroscopic confirmation of two luminous galaxies at a redshift of 14. Nature 633, 318.', u: 'https://doi.org/10.1038/s41586-024-07860-9', n: 'Galaksi yang bersinar ± 300 juta tahun setelah Big Bang.' },
+  { t: 'Laughlin, G., Bodenheimer, P. & Adams, F. C. (1997). The End of the Main Sequence. Astrophysical Journal 482, 420–432.', u: 'https://doi.org/10.1086/304125', n: 'Umur katai merah: triliunan tahun.' },
+  { t: 'Ammarell, G. (1999). Bugis Navigation. Yale University Southeast Asia Studies, Monograph 48.', u: 'https://seasia.yale.edu/publications', n: 'Pengetahuan bintang para pelaut Bugis.' },
+  { t: 'OER Project. Big History Project, Unit 2: Stars and Galaxies.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
+];
+---
+<Base
+  title="Ambang 2: Bintang Menyala"
+  description="Setelah lebih dari seratus juta tahun gelap, gravitasi menyalakan bintang-bintang pertama. Bagaimana bintang bekerja, dan kenapa Matahari bukan bola api."
+  accent={a.warna}
+>
+  <section class="a-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 2 · {a.kapan}</span>
+      <h1>Bintang Menyala</h1>
+      <p class="lead hook">
+        Cahaya matahari yang menyentuh kulitmu pagi ini hanya butuh 8 menit dari permukaan Matahari. Tetapi energinya sudah
+        mulai merayap keluar dari inti Matahari <strong>puluhan sampai ratusan ribu tahun lalu</strong>, mungkin sebelum ada yang melukis
+        dinding gua di Sulawesi.
+      </p>
+      <p class="draft-flag ok">✓ Sudah ditinjau · November 2026</p>
+    </div>
+  </section>
+
+  <!-- TURN -->
+  <section class="turn2">
+    <div class="narrow prose">
+      <span class="eyebrow reveal">Lupakan gambaran api</span>
+      <h2 class="reveal">Matahari bukan bola api. Tidak ada yang terbakar di sana.</h2>
+      <p class="reveal">
+        Lebih dari 150 tahun lalu, ini teka-teki besar. Para fisikawan menghitung: kalau Matahari adalah bongkahan batu bara
+        yang menyala, ia akan padam dalam beberapa ribu tahun. Lord Kelvin mengusulkan Matahari bersinar karena perlahan
+        mengerut oleh gravitasinya sendiri, tetapi itu pun hanya cukup untuk puluhan juta tahun. Padahal para ahli geologi
+        dan Charles Darwin membutuhkan waktu yang jauh lebih panjang.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel dugaan reveal">
+        <h3>Berapa lama Matahari bisa bersinar?</h3>
+        <ul>
+          {dugaan.map((d) => (
+            <li>
+              <span class="d-apa">{d.apa}</span>
+              <span class="d-track"><span class="d-bar" style={`width:${(Math.log10(d.th) / LOGMAX) * 100}%;--c:${d.warna}`}></span></span>
+              <span class="d-lbl" style={`color:${d.warna}`}>{d.label}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="muted tiny">Skala logaritmik: setiap langkah berarti sepuluh kali lebih lama.</p>
+      </div>
+    </div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Jawabannya datang bertahap. Pada 1920, Arthur Eddington menduga bintang bersinar karena hidrogen menyatu menjadi
+        helium. Pada 1925, <strong>Cecilia Payne</strong>, mahasiswi doktoral berumur 25 tahun, menguraikan cahaya bintang
+        dan menemukan bahwa bintang ternyata hampir seluruhnya hidrogen dan helium. Pada 1939, Hans Bethe merinci reaksinya.
+      </p>
+      <p class="reveal">
+        Inilah <strong>fusi nuklir</strong>: di inti Matahari yang bersuhu sekitar 15 juta °C, inti-inti hidrogen saling
+        bertabrakan begitu keras hingga menyatu menjadi helium. Sebagian kecil massanya berubah menjadi energi. Setiap detik,
+        Matahari mengubah sekitar <strong>600 juta ton</strong> hidrogen menjadi helium, dan sekitar 4 juta ton massa lenyap
+        menjadi cahaya.
+      </p>
+      <blockquote class="kutip reveal">
+        "Disertasi doktoral paling cemerlang yang pernah ditulis dalam astronomi."
+        <cite>Astronom Otto Struve, tentang karya Cecilia Payne</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- DEEPEN: fajar kosmik -->
+  <section class="fajar">
+    <div class="narrow prose reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Dari abad kegelapan ke fajar kosmik</h2>
+      <p class="lead">
+        Setelah cahaya pertama dilepas 380.000 tahun setelah Big Bang, alam semesta mendingin dan menggelap. Tidak ada satu
+        pun bintang. Selama lebih dari seratus juta tahun, yang ada hanya gas hidrogen dan helium yang mengambang.
+      </p>
+      <p>
+        Tetapi gas itu tidak tersebar sempurna rata. Ada bagian yang sedikit lebih padat, bedanya hanya sekitar
+        seperseratus ribu. Itu cukup. Gravitasi menarik gas ke bagian yang lebih padat, gumpalan makin besar, intinya makin
+        panas dan tertekan, hingga mencapai sekitar 10 juta derajat. Di titik itu fusi menyala, dan sebuah bintang lahir.
+      </p>
+    </div>
+    <div class="wrap">
+      <ol class="fj reveal">
+        <li><span class="fj-t">380 ribu tahun</span><span class="pill k-kuat">Bukti kuat</span><p>Cahaya pertama dilepas. Kita masih menangkapnya sebagai radiasi latar kosmik.</p></li>
+        <li><span class="fj-t">± 100–200 juta tahun</span><span class="pill k-hipotesis">Hipotesis</span><p>Bintang-bintang pertama menyala, menurut simulasi komputer. Belum ada yang teramati langsung.</p></li>
+        <li><span class="fj-t">&lt; 300 juta tahun</span><span class="pill k-kuat">Bukti kuat</span><p>Teleskop James Webb sudah melihat galaksi yang bersinar ketika alam semesta berumur kurang dari 300 juta tahun.</p></li>
+        <li><span class="fj-t">9,2 miliar tahun</span><span class="pill k-kuat">Bukti kuat</span><p>Matahari lahir, 4,6 miliar tahun lalu. Ia bintang generasi belakangan, dibuat dari gas yang sudah diperkaya bintang-bintang sebelumnya.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- DEEPEN: cara kerja -->
+  <section class="kerja">
+    <div class="narrow prose reveal">
+      <h2>Bintang adalah tarik-menarik yang seimbang</h2>
+      <p>
+        Gravitasi terus menarik gas bintang ke dalam. Energi fusi di intinya terus mendorong keluar. Selama keduanya
+        seimbang, bintang stabil, dan Matahari sudah berada dalam keseimbangan itu selama sekitar 4,6 miliar tahun.
+      </p>
+      <p>
+        Energi dari inti tidak langsung keluar. Di <strong>zona radiasi</strong>, cahaya terus diserap dan dipancarkan lagi
+        ke arah acak, sehingga energinya butuh puluhan sampai ratusan ribu tahun untuk merayap ke luar. Di sekitar
+        <strong>30% bagian terluar</strong>, cara perjalanannya berubah: gas panas naik ke permukaan seperti air mendidih di
+        panci, mendingin, lalu tenggelam lagi. Inilah <strong>zona konveksi</strong>. Butiran-butiran yang terlihat di
+        permukaan Matahari adalah puncak gelembung-gelembung gas panas itu.
+      </p>
+    </div>
+    <div class="wrap"><div class="panel sunwrap reveal"><PenampangMatahari /></div></div>
+  </section>
+
+  <!-- DEEPEN: massa -->
+  <section class="massa">
+    <div class="narrow prose reveal">
+      <h2>Makin besar, makin cepat mati</h2>
+      <p>
+        Bintang yang lebih besar memang punya lebih banyak bahan bakar. Tetapi gravitasinya juga jauh lebih kuat, intinya
+        lebih panas, dan fusinya berlangsung jauh lebih boros. Hasilnya terbalik dari dugaan kita.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel ms reveal">
+        <div class="ms-head">
+          <h3>Coba sendiri: pilih massa bintang</h3>
+          <label class="slider">
+            <span>Massa</span>
+            <input id="ms-in" type="range" min="0" max={massa.length - 1} value="1" step="1" aria-label="Massa bintang" />
+            <output id="ms-out">1 × Matahari</output>
+          </label>
+        </div>
+        <div class="ms-body">
+          <svg class="ms-star" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><radialGradient id="ms-g"><stop offset="0" stop-color="#fff" /><stop id="ms-c1" offset=".45" stop-color="#fff1c1" /><stop id="ms-c2" offset="1" stop-color="#fff1c1" stop-opacity="0" /></radialGradient></defs>
+            <circle id="ms-glow" cx="100" cy="100" r="60" fill="url(#ms-g)" />
+          </svg>
+          <div>
+            {massa.map((s, i) => (
+              <div class="ms-info" data-i={i} hidden={i !== 1}>
+                <h4 style={`color:${s.warna}`}>{s.nama}</h4>
+                <dl>
+                  <div><dt>Umur</dt><dd>{s.umur}</dd></div>
+                  <div><dt>Suhu permukaan</dt><dd>{s.suhu}</dd></div>
+                  <div><dt>Terangnya</dt><dd>{s.terang}</dd></div>
+                </dl>
+                <p>{s.akhir}</p>
+                {s.contoh && <p class="muted">{s.contoh}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="life">
+          <div class="life-track">
+            <span class="life-bar" id="ms-bar"></span>
+            <span class="life-uni" style={`left:${lpos(13.8e9)}%`}><i></i>umur alam semesta</span>
+          </div>
+          <div class="life-scale muted"><span style={`left:${lpos(1e6)}%`}>1 juta th</span><span style={`left:${lpos(1e9)}%`}>1 miliar th</span><span style={`left:${lpos(1e12)}%`}>1 triliun th</span></div>
+        </div>
+        <p class="muted tiny">Angka dibulatkan dari model evolusi bintang; umur dihitung selama bintang membakar hidrogen di intinya.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUKTI -->
+  <section class="bukti">
+    <div class="narrow reveal">
+      <span class="eyebrow">Bagaimana kita tahu?</span>
+      <h2>Tidak ada yang bisa masuk ke Matahari. Tetapi kita bisa membaca pesannya.</h2>
+    </div>
+    <div class="wrap three">
+      <div class="panel reveal">
+        <span class="n">1</span>
+        <h3>Sidik jari dalam cahaya</h3>
+        <p>Cahaya bintang yang diurai seperti pelangi menyimpan garis-garis gelap. Setiap unsur punya pola garisnya sendiri. Dari situ Payne bisa "membaca" isi bintang dari jarak triliunan kilometer.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">2</span>
+        <h3>Neutrino langsung dari inti</h3>
+        <p>Fusi menghasilkan partikel hantu bernama neutrino yang melesat keluar Matahari dalam hitungan detik. Setiap detik, sekitar 65 miliar neutrino matahari menembus setiap sentimeter persegi kulitmu, siang dan malam. Detektor di bawah tanah sudah menangkapnya.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">3</span>
+        <h3>Langit seperti hutan</h3>
+        <p>Umur kita terlalu pendek untuk menonton satu bintang dari lahir sampai mati. Tetapi seperti memotret hutan, kita melihat semua tahapnya sekaligus: bintang yang sedang lahir, bintang dewasa, raksasa merah, dan sisa bintang yang sudah mati.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATAS -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <dl class="open">
+        <div><dt>Kapan tepatnya bintang pertama menyala?</dt><dd>Simulasi memperkirakan sekitar 100–200 juta tahun setelah Big Bang. Belum ada teleskop yang melihat bintang pertama secara langsung.</dd></div>
+        <div><dt>Seperti apa bintang-bintang pertama?</dt><dd>Diduga sangat besar, puluhan sampai ratusan kali massa Matahari, dan hanya terbuat dari hidrogen dan helium. Para astronom masih memburu jejaknya.</dd></div>
+        <div><dt>Kenapa galaksi awal begitu terang?</dt><dd>Teleskop James Webb menemukan galaksi-galaksi awal yang lebih terang dan lebih banyak daripada perkiraan. Penjelasannya masih diperdebatkan.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOKAL -->
+  <section class="lokal">
+    <div class="wrap">
+      <div class="narrow reveal" style="margin-bottom:28px">
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Langit kita, bintang kita</h2>
+      </div>
+      <div class="panel reveal">
+        <Rasi
+          uid="crux"
+          judul="Rasi Gubuk Penceng (Salib Selatan) dan bintang Alpha serta Beta Centauri"
+          bintang={crux}
+          garis={[[2, 0], [3, 1]]}
+          panah={{ dari: 2, ke: 0, label: 'ke kutub selatan langit', panjang: 62 }}
+          H={380}
+          padB={110}
+          keterangan="Posisi bintang dari koordinat sebenarnya, seperti terlihat saat Gubuk Penceng berdiri tegak di langit selatan (malam hari, sekitar April–Juni)."
+        />
+        <div class="two">
+          <div>
+            <h3>Gubuk Penceng, kompas para leluhur</h3>
+            <p>Rasi yang di Jawa disebut Gubuk Penceng (Salib Selatan) dipakai petani dan pelaut untuk menemukan arah selatan. Pelaut Bugis-Makassar juga punya pengetahuan bintangnya sendiri untuk mengarungi Nusantara.</p>
+          </div>
+          <div>
+            <h3>Bintang terdekat, terlihat dari sini</h3>
+            <p>Di dekat Gubuk Penceng bersinar Alpha Centauri, sistem bintang terdekat dari Matahari, 4,37 tahun cahaya. Dari sebagian besar Eropa dan Amerika Utara ia tidak pernah terbit. Dari Indonesia, kamu bisa melihatnya dengan mata telanjang.</p>
+          </div>
+        </div>
+      </div>
+      <div class="three">
+        <div class="panel reveal" style="grid-column: span 2">
+          <Rasi
+            uid="orion"
+            judul="Rasi Orion dengan tiga bintang Lintang Waluku"
+            bintang={orion}
+            garis={[[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]]}
+            W={640}
+            H={330}
+          />
+          <h3>Lintang Waluku dan tempat bintang lahir</h3>
+          <p>Tiga bintang sejajar yang di Jawa disebut Lintang Waluku (bajak) menjadi salah satu penanda dalam pranata mangsa, kalender musim para petani. Di bawahnya tampak noda samar: Nebula Orion, sekitar 1.300 tahun cahaya dari kita, tempat ribuan bintang muda sedang terbentuk saat ini.</p>
+        </div>
+        <div class="panel reveal">
+          <TanpaBayangan />
+          <h3>Hari tanpa bayangan</h3>
+          <p>Seluruh Indonesia berada di daerah tropis, jadi dua kali setahun Matahari tepat di atas kepala dan bayangan benda tegak menghilang saat tengah hari. Di Pontianak, yang dilintasi garis khatulistiwa, ini terjadi sekitar 21–23 Maret dan 21–23 September.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKAS -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 2 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Bintang dan galaksi: tempat energi terkumpul dan menyala, pertama kali dalam sejarah alam semesta.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks.map((g, i) => (i ? g.toLowerCase() : g)).join(', ')}.</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Bintang menghangatkan planet dan, seperti yang akan kamu lihat di Ambang 3, membuat hampir semua unsur di tubuhmu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <Kuis items={kuis} />
+
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="serif closing">
+        Matahari hanyalah satu dari ratusan miliar bintang di Bima Sakti. Bagi alam semesta ia biasa saja. Bagi kita, ia
+        satu-satunya.
+      </p>
+      <Share text="Energi cahaya matahari pagi ini mulai keluar dari inti Matahari puluhan sampai ratusan ribu tahun lalu. Ini kisah bintang-bintang:" />
+      <nav class="pn" aria-label="Ambang lain">
+        <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>
+        <a class="panel" href={`/ambang/${next.slug}`} style="text-align:right"><span class="muted">Berikutnya →</span><strong>{next.n}. {next.judul}</strong></a>
+      </nav>
+    </div>
+  </section>
+
+  <Sumber items={sumber} ditinjau="November 2026" />
+  <Komunitas />
+</Base>
+
+<script define:vars={{ massa: massa.map((s) => ({ m: s.m, warna: s.warna, r: s.r, th: s.th })), LMIN, LMAX }}>
+  const inp = document.getElementById('ms-in');
+  const out = document.getElementById('ms-out');
+  const glow = document.getElementById('ms-glow');
+  const c1 = document.getElementById('ms-c1');
+  const c2 = document.getElementById('ms-c2');
+  const bar = document.getElementById('ms-bar');
+  const infos = document.querySelectorAll('.ms-info');
+  function render() {
+    const i = Number(inp.value), s = massa[i];
+    out.textContent = `${s.m} × Matahari`;
+    glow.setAttribute('r', String(s.r));
+    c1.setAttribute('stop-color', s.warna);
+    c2.setAttribute('stop-color', s.warna);
+    bar.style.width = `${((Math.log10(s.th) - LMIN) / (LMAX - LMIN)) * 100}%`;
+    bar.style.background = s.warna;
+    infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+  }
+  inp.addEventListener('input', render);
+  render();
+</script>
+
+<style>
+  .dugaan { max-width: 900px; margin: 32px auto; }
+  .dugaan ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 14px; }
+  .dugaan li { display: grid; grid-template-columns: 38% 1fr auto; gap: 14px; align-items: center; }
+  @media (max-width: 640px) { .dugaan li { grid-template-columns: 1fr auto; } .d-apa { grid-column: 1 / -1; } }
+  .d-apa { color: var(--ink-2); font-size: 0.95rem; }
+  .d-track { height: 14px; background: rgba(255,255,255,.04); border-radius: 7px; position: relative; overflow: hidden; }
+  .d-bar { position: absolute; inset: 0 auto 0 0; background: var(--c); border-radius: 7px; transform-origin: left; transform: scaleX(0); transition: transform 1.6s cubic-bezier(.16,1,.3,1); }
+  .reveal.in .d-bar { transform: scaleX(1); }
+  .d-lbl { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+
+  .fj { list-style: none; padding: 0; margin: 36px auto 0; max-width: 900px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 820px) { .fj { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .fj { grid-template-columns: 1fr; } }
+  .fj li { border-top: 2px solid var(--accent); padding-top: 12px; }
+  .fj-t { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; margin-bottom: 6px; }
+  .fj p { color: var(--ink-2); font-size: 0.95rem; margin: 8px 0 0; }
+
+  .sunwrap { max-width: 900px; margin: 28px auto 0; }
+
+  .ms { max-width: 900px; margin: 32px auto 0; }
+  .ms-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .ms-head h3 { margin: 0; }
+  .ms-body { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; margin-top: 16px; }
+  @media (max-width: 640px) { .ms-body { grid-template-columns: 1fr; } .ms-star { max-width: 180px; margin: 0 auto; } }
+  .ms-star { width: 100%; height: auto; }
+  #ms-glow { transition: r 0.5s cubic-bezier(.16,1,.3,1); }
+  .ms-info h4 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 8px; }
+  .ms-info dl { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 20px; margin: 0 0 12px; justify-content: start; }
+  @media (max-width: 520px) { .ms-info dl { grid-template-columns: 1fr; } }
+  .ms-info dt { font-size: 0.75rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .ms-info dd { margin: 0; font-family: var(--font-display); font-weight: 600; }
+  .ms-info p { color: var(--ink-2); margin: 0 0 6px; }
+  .life { margin-top: 20px; }
+  .life-track { position: relative; height: 16px; background: rgba(255,255,255,.05); border-radius: 8px; }
+  .life-bar { position: absolute; inset: 0 auto 0 0; border-radius: 8px; transition: width 0.6s cubic-bezier(.16,1,.3,1), background 0.6s; }
+  .life-uni { position: absolute; top: -6px; bottom: -6px; font-size: 0.72rem; color: var(--ink); white-space: nowrap; }
+  .life-uni i { position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px dashed var(--ink); }
+  .life-uni { padding-left: 6px; transform: translateY(26px); }
+  .life-uni i { top: -26px; bottom: 26px; height: 28px; }
+  .life-scale { position: relative; height: 1.2em; font-size: 0.72rem; margin-top: 26px; }
+  .life-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .life-scale span:first-child { transform: none; }
+
+  .lokal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+  @media (max-width: 720px) { .lokal .two { grid-template-columns: 1fr; } .lokal .three > .panel { grid-column: auto !important; } }
+  .lokal .two p { color: var(--ink-2); margin: 0; }
+</style>

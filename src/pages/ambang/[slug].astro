@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import { AMBANG } from '../../data/ambang';
+import Kilonova from '../../components/ilustrasi/Kilonova.astro';
+
+export function getStaticPaths() {
+  return AMBANG.filter((a) => a.status === 'segera').map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+const prev = AMBANG[a.n - 2];
+const next = AMBANG[a.n];
+---
+<Base title={`Ambang ${a.n}: ${a.judul}`} description={`${a.hook} ${a.ringkas}`} accent={a.warna}>
+  <section class="t-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang {a.n} · {a.kapan}</span>
+      <h1>{a.judul}</h1>
+      <p class="lead hook">{a.hook}</p>
+      <p class="draft-flag">● Sedang ditulis: versi lengkap segera hadir</p>
+    </div>
+  </section>
+
+  <section class="t-body">
+    <div class="narrow">
+      <div class="reveal">
+        <h2>Singkatnya</h2>
+        <p class="lead">{a.ringkas}</p>
+      </div>
+
+      <div class="panel reveal" style="margin-top:36px">
+        <h3>Kondisi Goldilocks</h3>
+        <p class="muted">Bahan-bahan yang harus "pas" agar ambang ini terjadi:</p>
+        <ul class="gl">{a.goldilocks.map((g) => <li>{g}</li>)}</ul>
+      </div>
+
+      <div class="panel reveal lokal">
+        {a.slug === 'unsur-baru' && <Kilonova />}
+        <span class="eyebrow" style={a.slug === 'unsur-baru' ? 'margin-top:20px' : undefined}>Dari Indonesia</span>
+        <h3>{a.lokal.judul}</h3>
+        <p>{a.lokal.isi}</p>
+      </div>
+
+      <div class="ask reveal">
+        <span class="eyebrow">Pertanyaan untuk dipikirkan</span>
+        <p class="serif">{a.pertanyaan}</p>
+      </div>
+
+      <div class="reveal" style="margin-top:40px">
+        <Share text={`${a.hook} (Ambang ${a.n}: ${a.judul})`} />
+      </div>
+
+      <nav class="pn" aria-label="Ambang lain">
+        {prev && <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>}
+        {next && <a class="panel" href={`/ambang/${next.slug}`} style="text-align:right"><span class="muted">Berikutnya →</span><strong>{next.n}. {next.judul}</strong></a>}
+      </nav>
+    </div>
+  </section>
+
+  <Komunitas />
+</Base>
+
+<style>
+  .t-hero { min-height: calc(72svh - 60px); display: grid; align-items: center; position: relative; overflow: hidden; }
+  .glow { position: absolute; right: -20vmax; top: 50%; width: 60vmax; height: 60vmax; transform: translateY(-50%); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent) 0, color-mix(in srgb, var(--accent) 12%, transparent) 30%, transparent 60%); filter: blur(10px); }
+  .t-hero h1 { font-size: clamp(2.8rem, 9vw, 6rem); }
+  .hook { font-size: clamp(1.25rem, 2.8vw, 1.65rem); color: var(--ink); max-width: 32ch; }
+  .t-body { padding-top: 40px; }
+  .gl { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+  .lokal { margin-top: 18px; border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .lokal p { margin: 0; color: var(--ink-2); }
+  .ask { margin-top: 48px; padding-left: 20px; border-left: 2px solid var(--accent); }
+  .ask p { font-size: clamp(1.4rem, 3.2vw, 2rem); line-height: 1.3; margin: 0; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 56px; }
+  .pn a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
+  .pn a:only-child { grid-column: 2; }
+  .pn strong { font-family: var(--font-display); }
+  @media (max-width: 560px) { .pn { grid-template-columns: 1fr; } .pn a:only-child { grid-column: 1; } }
+</style>

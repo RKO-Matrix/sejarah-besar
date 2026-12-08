@@ -1,0 +1,55 @@
+---
+// Ilustrasi bergaya (bukan reproduksi) dinding gua kapur Sulawesi: cap tangan oker dan figur babi hutan
+// bersama sosok-sosok kecil, dengan lapisan kalsit di atasnya.
+const hand = 'M0,0 c-3,-14 -2,-30 3,-44 c2,-6 9,-5 9,1 l-1,30 l4,-46 c1,-7 10,-7 10,0 l-1,46 l5,-50 c1,-7 10,-7 10,0 l-1,50 l6,-42 c1,-6 9,-5 9,1 l-4,48 l12,-18 c4,-5 11,-1 8,5 l-18,34 c-6,12 -14,20 -30,22 c-12,1 -20,-8 -21,-37 z';
+---
+<figure class="gua">
+  <svg viewBox="0 0 480 360" role="img" aria-label="Ilustrasi dinding gua dengan cap tangan dan lukisan babi hutan">
+    <defs>
+      <radialGradient id="dg-rock" cx="45%" cy="40%" r="75%">
+        <stop offset="0" stop-color="#6b5a4a" /><stop offset="0.6" stop-color="#3e3329" /><stop offset="1" stop-color="#1c1712" />
+      </radialGradient>
+      <filter id="dg-rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="4" /><feDisplacementMap in="SourceGraphic" scale="6" /></filter>
+      <filter id="dg-spray"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="2" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="9" /><feGaussianBlur stdDeviation="2.2" /></filter>
+      <filter id="dg-grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="9" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0" /></filter>
+      <linearGradient id="dg-calc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ead8" stop-opacity="0.0" /><stop offset="1" stop-color="#f3ead8" stop-opacity="0.35" /></linearGradient>
+    </defs>
+    <rect width="480" height="360" rx="18" fill="url(#dg-rock)" />
+    <rect width="480" height="360" rx="18" filter="url(#dg-grain)" />
+    <!-- cap tangan (oker disemprot) -->
+    <g filter="url(#dg-spray)" fill="#b4462a" opacity="0.75">
+      <circle cx="96" cy="112" r="46" /><circle cx="392" cy="96" r="40" />
+    </g>
+    <g fill="#4a3a2d" filter="url(#dg-rough)">
+      <path d={hand} transform="translate(80,140) scale(0.95)" />
+      <path d={hand} transform="translate(378,124) scale(0.8) rotate(12)" />
+    </g>
+    <!-- babi hutan bergaya -->
+    <g fill="#a83c22" opacity="0.85" filter="url(#dg-rough)">
+      <path d="M150,230 c18,-34 70,-46 120,-36 c26,5 44,14 60,26 l22,-6 c6,-1 8,6 3,9 l-16,10 c4,10 2,20 -6,28 l2,32 c0,5 -8,5 -9,0 l-6,-26 c-20,8 -54,10 -84,6 l-8,22 c-1,5 -9,4 -8,-1 l4,-24 c-14,-4 -26,-10 -36,-18 l-14,20 c-3,4 -10,1 -8,-4 l12,-22 c-12,-4 -20,-8 -27,-12 z" />
+    </g>
+    <g stroke="#2a1d14" stroke-width="2" fill="none" opacity="0.55" filter="url(#dg-rough)">
+      <path d="M190,214 l10,26 M214,206 l8,30 M240,202 l6,32 M266,202 l4,30" />
+    </g>
+    <!-- sosok-sosok kecil -->
+    <g stroke="#a83c22" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85" filter="url(#dg-rough)">
+      <path d="M118,300 l6,-34 m0,0 l-12,-12 m12,12 l12,-14 m-12,48 l-8,22 m8,-22 l8,22" />
+      <circle cx="126" cy="258" r="5" fill="#a83c22" />
+      <path d="M386,260 l-4,-34 m0,0 l14,-14 m-14,14 l-14,-8 m18,42 l8,22 m-8,-22 l-8,22" />
+      <circle cx="380" cy="218" r="5" fill="#a83c22" />
+      <path d="M350,190 l40,-14" stroke-width="3" />
+    </g>
+    <!-- lapisan kalsit -->
+    <path d="M300,40 c40,10 80,30 150,20 l0,80 c-50,16 -100,-6 -150,-10 z" fill="url(#dg-calc)" />
+    <g font-family="Inter, sans-serif" font-size="13" fill="#f3ead8">
+      <line x1="372" y1="74" x2="420" y2="34" stroke="#f3ead8" stroke-opacity=".6" />
+      <text x="424" y="30" text-anchor="end" dy="-4">lapisan kalsit</text>
+    </g>
+  </svg>
+  <figcaption class="muted">Ilustrasi bergaya, bukan reproduksi lukisan aslinya. Cap tangan oker dan figur babi hutan adalah motif khas seni gua Sulawesi.</figcaption>
+</figure>
+<style>
+  .gua { margin: 0; }
+  .gua svg { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .gua figcaption { font-size: 0.82rem; margin-top: 10px; }
+</style>

@@ -1,0 +1,21 @@
+---
+import { SITE } from '../data/site';
+---
+<section class="komunitas">
+  <div class="narrow reveal" style="text-align:center">
+    <span class="eyebrow">Komunitas</span>
+    <h2>Rasa ingin tahu itu menular.</h2>
+    <p class="lead">
+      Gabung dengan anak muda lain yang suka bertanya "kok bisa?". Dapat kabar materi baru, diskusi, dan tantangan
+      mingguan.
+    </p>
+    {SITE.COMMUNITY_URL ? (
+      <a class="btn btn-primary" href={SITE.COMMUNITY_URL} rel="noopener">{SITE.COMMUNITY_LABEL} →</a>
+    ) : (
+      <span class="btn btn-primary" aria-disabled="true">Channel Telegram segera hadir</span>
+    )}
+  </div>
+</section>
+<style>
+  .komunitas { background: radial-gradient(60% 80% at 50% 100%, rgba(245, 210, 122, 0.12), transparent 70%); }
+</style>

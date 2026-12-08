@@ -1,0 +1,331 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import Kuis from '../../components/Kuis.astro';
+import Sumber from '../../components/Sumber.astro';
+import PadiLiar from '../../components/ilustrasi/PadiLiar.astro';
+import PetaPertanian from '../../components/ilustrasi/PetaPertanian.astro';
+import GrafikPopulasi from '../../components/ilustrasi/GrafikPopulasi.astro';
+import SubakModel from '../../components/ilustrasi/SubakModel.astro';
+import { AMBANG } from '../../data/ambang';
+import '../../styles/ambang.css';
+
+const a = AMBANG[6];
+const prev = AMBANG[5];
+const next = AMBANG[7];
+
+const pusat = [
+  { nama: 'Bulan Sabit Subur', lon: 40, lat: 35, t: 11500, label: '± 11.500 tahun lalu', dy: -14, anchor: 'middle' as const, dx: 0,
+    isi: 'Gandum, jelai, kacang-kacangan, domba, dan kambing. Pada masa awal itu, hanya di sinilah hewan ternak dijinakkan.' },
+  { nama: 'Tiongkok utara', lon: 114, lat: 36.5, t: 10000, label: '± 10.000 tahun lalu', dy: -14, anchor: 'middle' as const, dx: 0,
+    isi: 'Jewawut (milet), tanaman biji-bijian yang tahan kering. Sisa-sisanya ditemukan di lubang penyimpanan di situs Cishan.' },
+  { nama: 'Pulau Papua', lon: 144.2, lat: -5.8, t: 10000, label: '± 10.000 tahun lalu', hl: true, dy: 26, anchor: 'middle' as const, dx: 0,
+    isi: 'Di rawa Kuk, dataran tinggi Papua Nugini, talas sudah dimanfaatkan dan sebagian dibudidayakan sekitar 10.000 tahun lalu. Sekitar 7.000 tahun lalu, pisang ditanam di gundukan tanah. Pertanian ditemukan sendiri di hutan tropis, tanpa meniru dari mana pun.' },
+  { nama: 'Meksiko', lon: -99, lat: 18, t: 10000, label: '± 10.000 tahun lalu', dy: 26, anchor: 'middle' as const, dx: 0,
+    isi: 'Labu sejak sekitar 10.000 tahun lalu, lalu jagung sejak sekitar 8.700 tahun lalu, dijinakkan dari rumput liar teosinte di lembah Sungai Balsas.' },
+  { nama: 'Andes utara', lon: -78.5, lat: -7, t: 10000, label: '± 10.000 tahun lalu', dx: 12,
+    isi: 'Labu, kacang tanah, dan kapas tumbuh di kebun dan petak berpengairan di lereng Andes, Peru utara. Kentang dan tanaman lain dijinakkan kemudian di Amerika Selatan.' },
+  { nama: 'Lembah Yangtze', lon: 120.5, lat: 30, t: 6900, label: '≥ 6.900 tahun lalu', dx: 12, dy: 14,
+    isi: 'Padi. Di Tianluoshan, proporsi padi yang bulirnya tidak rontok naik dari 27% menjadi 39% dalam sekitar 300 tahun. Pemanfaatan padi liar di kawasan ini dimulai lebih awal lagi.' },
+  { nama: 'Amerika Utara timur', lon: -86, lat: 37, t: 5000, label: '± 5.000 tahun lalu', dy: -14, anchor: 'middle' as const, dx: 0,
+    isi: 'Bunga matahari, labu, dan beberapa tanaman biji lain dijinakkan sendiri oleh penduduk asli.' },
+  { nama: 'Sahel, Afrika Barat', lon: -1, lat: 17, t: 4500, label: '± 4.500 tahun lalu', dy: 26, anchor: 'middle' as const, dx: 0,
+    isi: 'Jewawut mutiara, salah satu biji-bijian penting di Afrika, dijinakkan di sekitar Lembah Tilemsi, Mali.' },
+];
+
+const kuis = [
+  { q: 'Selama berapa bagian sejarah Homo sapiens semua manusia hidup sebagai pemburu-peramu?',
+    o: ['Sekitar separuhnya', 'Lebih dari 95%', 'Sekitar 10%'], a: 1,
+    e: 'Homo sapiens sudah ada sekitar 300.000 tahun. Pertanian baru muncul sekitar 12.000 tahun lalu, kurang dari 5% dari sejarah kita.' },
+  { q: 'Kenapa padi budidaya tidak merontokkan bulirnya seperti padi liar?',
+    o: ['Petani menyemprotnya dengan lem', 'Bulir yang tidak rontok lebih sering terpanen dan ditanam lagi, sehingga sifat itu terpilih selama ribuan tahun', 'Iklim menjadi lebih dingin'], a: 1,
+    e: 'Seleksi oleh manusia, kebanyakan tanpa sengaja. Untuk padi, gandum, dan jelai, prosesnya butuh sekitar 2.000–4.000 tahun.' },
+  { q: 'Mana yang BUKAN salah satu tempat pertanian ditemukan secara mandiri?',
+    o: ['Pulau Papua', 'Meksiko', 'Eropa Barat'], a: 2,
+    e: 'Eropa Barat menerima pertanian dari Asia Barat. Pulau Papua menemukannya sendiri, sekitar waktu yang sama dengan Asia Barat dan Meksiko.' },
+  { q: 'Dalam sistem Subak, apa yang diatur bersama oleh jaringan pura air?',
+    o: ['Harga beras di pasar', 'Jadwal tanam dan pembagian air antar-subak', 'Jenis pupuk yang boleh dipakai'], a: 1,
+    e: 'Jadwal yang cukup serempak membuat hama kelaparan, sementara jadwal yang cukup tersebar membuat air sungai mencukupi.' },
+];
+
+const sumber = [
+  { t: 'Larson, G. et al. (2014). Current perspectives and the future of domestication studies. PNAS 111, 6139–6146.', u: 'https://doi.org/10.1073/pnas.1323964111', n: 'Setidaknya 11 pusat penjinakan; padi, gandum, dan jelai butuh ± 2.000–4.000 tahun.' },
+  { t: 'Zeder, M. A. (2011). The Origins of Agriculture in the Near East. Current Anthropology 52, S221–S235.', u: 'https://doi.org/10.1086/659307', n: 'Bulan Sabit Subur: ≥ 11.500 tahun lalu.' },
+  { t: 'Lu, H. et al. (2009). Earliest domestication of common millet (Panicum miliaceum) in East Asia extended to 10,000 years ago. PNAS 106, 7367–7372.', u: 'https://doi.org/10.1073/pnas.0900158106', n: 'Jewawut di Tiongkok utara.' },
+  { t: 'Fuller, D. Q. et al. (2009). The Domestication Process and Domestication Rate in Rice: Spikelet Bases from the Lower Yangtze. Science 323, 1607–1610.', u: 'https://doi.org/10.1126/science.1166605', n: 'Padi tidak rontok: 27% → 39% di Tianluoshan.' },
+  { t: 'Denham, T. P. et al. (2003). Origins of Agriculture at Kuk Swamp in the Highlands of New Guinea. Science 301, 189–193.', u: 'https://doi.org/10.1126/science.1085255', n: 'Pertanian mandiri di Pulau Papua.' },
+  { t: 'Perrier, X. et al. (2011). Multidisciplinary perspectives on banana (Musa spp.) domestication. PNAS 108, 11311–11318.', u: 'https://doi.org/10.1073/pnas.1102001108', n: 'Pisang dari Papua sampai Afrika Barat.' },
+  { t: 'Smith, B. D. (1997). The Initial Domestication of Cucurbita pepo in the Americas 10,000 Years Ago. Science 276, 932–934.', u: 'https://doi.org/10.1126/science.276.5314.932', n: 'Labu di Meksiko.' },
+  { t: 'Piperno, D. R. et al. (2009). Starch grain and phytolith evidence for early ninth millennium B.P. maize from the Central Balsas River Valley, Mexico. PNAS 106, 5019–5024.', u: 'https://doi.org/10.1073/pnas.0812525106', n: 'Jagung ± 8.700 tahun lalu.' },
+  { t: 'Dillehay, T. D. et al. (2007). Preceramic Adoption of Peanut, Squash, and Cotton in Northern Peru. Science 316, 1890–1893.', u: 'https://doi.org/10.1126/science.1141395', n: 'Kebun di Andes ± 10.000 tahun lalu.' },
+  { t: 'Smith, B. D. (2006). Eastern North America as an independent center of plant domestication. PNAS 103, 12223–12228.', u: 'https://doi.org/10.1073/pnas.0604335103', n: 'Pusat penjinakan di Amerika Utara timur.' },
+  { t: 'Manning, K. et al. (2011). 4500-Year old domesticated pearl millet (Pennisetum glaucum) from the Tilemsi Valley, Mali. Journal of Archaeological Science 38, 312–322.', u: 'https://doi.org/10.1016/j.jas.2010.09.007', n: 'Jewawut mutiara di Afrika Barat.' },
+  { t: 'Our World in Data. Population (HYDE, Gapminder, UN World Population Prospects).', u: 'https://ourworldindata.org/population-growth', n: 'Perkiraan populasi dunia sejak 10.000 SM.' },
+  { t: 'Larsen, C. S. (2006). The agricultural revolution as environmental catastrophe: Implications for health and lifestyle in the Holocene. Quaternary International 150, 12–20.', u: 'https://doi.org/10.1016/j.quaint.2006.01.004', n: 'Dampak kesehatan pertanian awal.' },
+  { t: 'Mummert, A. et al. (2011). Stature and robusticity during the agricultural transition: Evidence from the bioarchaeological record. Economics & Human Biology 9, 284–301.', u: 'https://doi.org/10.1016/j.ehb.2011.03.004', n: 'Tinggi badan pada masa peralihan ke pertanian.' },
+  { t: 'Anggraeni et al. (2014). Neolithic foundations in the Karama valley, West Sulawesi, Indonesia. Antiquity 88, 740–756.', u: 'https://doi.org/10.1017/S0003598X00050663', n: 'Pendatang Austronesia di Sulawesi Barat.' },
+  { t: 'Lansing, J. S. & Kremer, J. N. (1993). Emergent Properties of Balinese Water Temple Networks. American Anthropologist 95, 97–114.', u: 'https://doi.org/10.1525/aa.1993.95.1.02a00050', n: 'Pura air dan jadwal tanam.' },
+  { t: 'Lansing, J. S. et al. (2017). Adaptive self-organization of Bali’s ancient rice terraces. PNAS 114, 6504–6509.', u: 'https://doi.org/10.1073/pnas.1605369114', n: 'Keseimbangan hama dan kekurangan air.' },
+  { t: 'Lansing, J. S. (1991). Priests and Programmers: Technologies of Power in the Engineered Landscape of Bali. Princeton University Press.', u: 'https://press.princeton.edu/books/paperback/9780691130996/priests-and-programmers', n: 'Subak dan Revolusi Hijau.' },
+  { t: 'UNESCO World Heritage Centre. Cultural Landscape of Bali Province: the Subak System as a Manifestation of the Tri Hita Karana Philosophy (2012).', u: 'https://whc.unesco.org/en/list/1194', n: 'Subak sebagai Warisan Dunia.' },
+  { t: 'UNESCO World Heritage Centre. Kuk Early Agricultural Site (2008).', u: 'https://whc.unesco.org/en/list/887', n: 'Situs pertanian awal Kuk.' },
+  { t: 'Wikipedia. Mulawarman inscription (Prasasti Yupa, Kutai).', u: 'https://en.wikipedia.org/wiki/Mulawarman_inscription', n: 'Sumber sekunder: prasasti tertua di Nusantara, ± 400 M.' },
+  { t: 'OER Project. Big History Project, Unit 7: Agriculture and Civilization.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
+];
+---
+<Base
+  title="Ambang 7: Pertanian"
+  description="Nasi di piringmu adalah hasil kerja sama ribuan tahun antara manusia dan rumput liar. Kisah pertanian, dari Papua sampai Subak Bali."
+  accent={a.warna}
+>
+  <section class="a-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 7 · {a.kapan}</span>
+      <h1>Pertanian</h1>
+      <p class="lead hook">
+        Nasi di piringmu adalah hasil kerja sama ribuan tahun antara manusia dan sejenis rumput liar.
+        <strong>Keduanya saling mengubah.</strong>
+      </p>
+      <p class="draft-flag">● Draf: menunggu tinjauan</p>
+    </div>
+  </section>
+
+  <!-- TURN -->
+  <section class="jinak">
+    <div class="narrow prose">
+      <span class="eyebrow reveal">Siapa menjinakkan siapa?</span>
+      <h2 class="reveal">Rumput yang lupa cara menyebarkan bijinya</h2>
+      <p class="reveal">
+        Selama lebih dari 95% sejarah Homo sapiens, semua manusia hidup sebagai pemburu dan peramu. Mereka berpindah
+        mengikuti musim, buah, dan hewan buruan. Lalu, setelah zaman es terakhir berakhir dan iklim menjadi lebih hangat dan
+        stabil, manusia di beberapa tempat mulai menanam.
+      </p>
+      <p class="reveal">
+        Padi liar merontokkan bulirnya begitu matang. Itu bagus untuk padi, karena bijinya tersebar, tetapi buruk untuk
+        manusia yang ingin memanen. Saat manusia memanen lalu menanam ulang, bulir yang kebetulan masih menempel lebih sering
+        ikut terpanen dan ditanam lagi. Tanpa ada yang merencanakan, generasi demi generasi padi berubah.
+      </p>
+    </div>
+    <div class="wrap"><div class="panel padiwrap reveal"><PadiLiar /></div></div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Ini seleksi alam seperti di Ambang 5, tetapi "burungnya" adalah manusia. Untuk padi, gandum, dan jelai, prosesnya
+        butuh sekitar 2.000 sampai 4.000 tahun. Hasilnya, padi budidaya tidak bisa lagi menyebar sendiri. Ia butuh petani.
+      </p>
+      <p class="reveal">
+        Dan petani juga berubah. Mereka menetap, membangun rumah dan lumbung, punya lebih banyak anak, dan terikat pada
+        sepetak tanah. Padi butuh manusia, manusia butuh padi. <strong>Siapa sebenarnya yang menjinakkan siapa?</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: peta -->
+  <section class="pusat">
+    <div class="narrow prose reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Ditemukan berkali-kali, di tempat yang berbeda</h2>
+      <p>
+        Pertanian bukan penemuan satu bangsa yang lalu menyebar ke seluruh dunia. Setidaknya 11 wilayah menemukannya sendiri,
+        dengan tanaman yang berbeda-beda, dan sebagian besar dalam beberapa ribu tahun setelah zaman es berakhir. Geser
+        waktunya, lalu ketuk sebuah titik.
+      </p>
+    </div>
+    <div class="wrap"><div class="panel ppwrap reveal"><PetaPertanian pusat={pusat} /></div></div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Kenapa hampir bersamaan, di tempat yang tidak saling kenal? Penjelasan terkuat: iklim. Selama zaman es, iklim dunia
+        dingin, kering, dan berubah-ubah dengan cepat. Setelah sekitar 11.700 tahun lalu, iklim menjadi lebih hangat dan stabil.
+        Menanam akhirnya bisa diandalkan.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: populasi -->
+  <section class="pop">
+    <div class="narrow prose reveal">
+      <h2>Lebih banyak makanan, lebih banyak manusia</h2>
+      <p>
+        Sepetak sawah bisa memberi makan jauh lebih banyak orang daripada hutan seluas yang sama. Hasilnya terlihat jelas
+        pada jumlah manusia. Geser untuk membaca angkanya.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel gpwrap reveal">
+        <GrafikPopulasi uid="g7" dari={-10000} sampai={1700} penanda={[{ tahun: -3200, label: 'tulisan pertama' }, { tahun: 400, label: 'prasasti Kutai' }]} />
+      </div>
+    </div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Lebih banyak orang yang tinggal berdekatan berarti lebih banyak gagasan yang bisa dipertukarkan: pembelajaran kolektif
+        melaju. Desa tumbuh menjadi kota, kota menjadi kerajaan. Sekitar 5.200 tahun lalu, di Mesopotamia, manusia menemukan
+        tulisan, cara menyimpan pengetahuan di luar kepala. Di Nusantara, prasasti tertua yang kita kenal adalah tiang-tiang
+        batu (yupa) dari Kutai, Kalimantan Timur, dari sekitar tahun 400 Masehi.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: harga -->
+  <section class="harga">
+    <div class="narrow prose reveal">
+      <h2>Tetapi apakah hidup menjadi lebih baik?</h2>
+      <p>Jawabannya mengejutkan: tidak selalu, setidaknya bagi petani-petani pertama.</p>
+    </div>
+    <div class="wrap">
+      <div class="duo reveal">
+        <div class="panel plus">
+          <h3>Yang didapat</h3>
+          <ul>
+            <li>Makanan yang bisa disimpan untuk musim sulit</li>
+            <li>Populasi yang jauh lebih besar</li>
+            <li>Desa, kota, dan pertukaran gagasan yang lebih cepat</li>
+            <li>Tulisan, ilmu pengetahuan, seni, dan teknologi baru</li>
+          </ul>
+        </div>
+        <div class="panel minus">
+          <h3>Yang dibayar</h3>
+          <ul>
+            <li>Kerja lebih berat dan menu lebih sedikit ragamnya</li>
+            <li>Tulang petani awal menunjukkan lebih banyak tanda kurang gizi; di banyak tempat tinggi badan menurun</li>
+            <li>Penyakit menular dari hewan ternak dan permukiman padat</li>
+            <li>Kesenjangan: sebagian orang menguasai tanah dan lumbung, sebagian lain tidak</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Kenapa manusia tidak kembali berburu? Karena begitu populasi tumbuh, tidak ada lagi cukup hewan buruan dan buah liar
+        untuk semua. Pertanian adalah pintu satu arah.
+      </p>
+    </div>
+  </section>
+
+  <!-- BUKTI -->
+  <section class="bukti">
+    <div class="narrow reveal">
+      <span class="eyebrow">Bagaimana kita tahu?</span>
+      <h2>Jejak di biji, tulang, dan tanah</h2>
+    </div>
+    <div class="wrap three">
+      <div class="panel reveal">
+        <span class="n">1</span>
+        <h3>Biji dan pangkal bulir</h3>
+        <p>Pangkal bulir padi liar yang rontok sendiri meninggalkan bekas yang halus; padi budidaya yang dipanen meninggalkan bekas patahan kasar. Menghitungnya di situs purba menunjukkan seberapa jauh penjinakan berjalan.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">2</span>
+        <h3>Butir pati dan fitolit</h3>
+        <p>Tumbuhan meninggalkan butir pati dan kristal silika mikroskopis (fitolit) di alat batu dan tanah. Dari jejak inilah talas di Kuk dan jagung di Meksiko dikenali.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">3</span>
+        <h3>DNA tanaman</h3>
+        <p>DNA padi, jagung, atau pisang modern dibandingkan dengan kerabat liarnya. Dari situ terlihat dari mana tanaman itu berasal dan gen apa yang berubah saat dijinakkan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATAS -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <dl class="open">
+        <div><dt>Kenapa manusia mulai bertani?</dt><dd>Iklim yang stabil membuatnya mungkin, tetapi apa yang mendorongnya masih diperdebatkan: populasi yang bertambah, kebutuhan makanan untuk pesta dan upacara, atau gabungan semuanya.</dd></div>
+        <div><dt>Berapa banyak pusat pertanian mandiri?</dt><dd>Setidaknya 11 wilayah diterima secara luas, tetapi beberapa wilayah lain masih diusulkan, termasuk di Afrika, India, dan Amazon.</dd></div>
+        <div><dt>Kapan padi tiba di Nusantara?</dt><dd>Pendatang Austronesia mulai menetap di Sulawesi Barat sekitar 3.500 tahun lalu dengan cara hidup bertani. Seberapa penting padi bagi mereka saat itu, dibanding talas, sagu, dan umbi-umbian, masih diteliti.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOKAL -->
+  <section class="lokal">
+    <div class="wrap">
+      <div class="narrow reveal" style="margin-bottom:28px">
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Dari rawa Kuk sampai pura air Bali</h2>
+      </div>
+      <div class="two">
+        <div class="panel reveal">
+          <span class="yr">10.000</span>
+          <h3>Pulau Papua: salah satu penemu pertanian dunia</h3>
+          <p>
+            Di rawa Kuk, dataran tinggi Papua Nugini, para arkeolog menemukan jejak kebun berumur sekitar 10.000 tahun, gundukan
+            tanam pisang sekitar 7.000 tahun, dan parit-parit drainase sekitar 4.000 tahun. Situs ini menjadi Warisan Dunia UNESCO
+            pada 2008.
+          </p>
+          <p>
+            Artinya, nenek moyang orang Papua menemukan pertanian sendiri di hutan hujan tropis, sekitar waktu yang sama
+            dengan penemuan pertanian di Asia Barat. Pisang pun termasuk tanaman yang pertama kali dibudidayakan di kawasan Papua.
+          </p>
+        </div>
+        <div class="panel reveal">
+          <span class="yr">1.000+</span>
+          <h3>Subak: kerja sama yang diatur pura</h3>
+          <p>
+            Selama lebih dari seribu tahun, petani Bali membangun sawah berundak, saluran air, dan jaringan pura air. Setiap
+            subak adalah perkumpulan petani yang berbagi satu sumber air. Pada 2012, Subak menjadi Warisan Dunia UNESCO.
+          </p>
+          <p>
+            Menurut penelitian antropolog J. Stephen Lansing, ketika pada 1970-an petani didorong menanam terus-menerus tanpa
+            mengikuti jadwal pura, serangan hama meledak. Jadwal yang diatur pura ternyata menyimpan pengetahuan ekologi yang
+            dikumpulkan berabad-abad.
+          </p>
+        </div>
+      </div>
+      <div class="panel sbkwrap reveal">
+        <h3>Coba sendiri: atur jadwal tanam delapan subak</h3>
+        <SubakModel />
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKAS -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 7 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Pertanian: manusia mengendalikan tumbuhan dan hewan untuk menghasilkan makanan. Lebih banyak energi, lebih banyak manusia, lalu desa, kota, dan negara.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks.map((g, i) => (i ? g.toLowerCase() : g)).join(', ')}.</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Hampir semua yang kamu makan berasal dari tanaman dan hewan yang dijinakkan nenek moyang kita, dan kota tempat banyak orang tinggal lahir dari lumbung-lumbung pertama.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <Kuis items={kuis} />
+
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="serif closing">
+        Setiap butir nasi menyimpan ribuan tahun pilihan kecil: biji mana yang disimpan, ditanam, dan diwariskan. Kamu sedang
+        memakan pembelajaran kolektif.
+      </p>
+      <Share text="Pulau Papua termasuk penemu pertanian pertama di dunia. Ini kisah pertanian:" />
+      <nav class="pn" aria-label="Ambang lain">
+        <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>
+        <a class="panel" href={`/ambang/${next.slug}`} style="text-align:right"><span class="muted">Berikutnya →</span><strong>{next.n}. {next.judul}</strong></a>
+      </nav>
+    </div>
+  </section>
+
+  <Sumber items={sumber} draft />
+  <Komunitas />
+</Base>
+
+<style>
+  .padiwrap, .ppwrap, .gpwrap { max-width: 1000px; margin: 32px auto; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1000px; margin: 28px auto; }
+  @media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
+  .duo ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; color: var(--ink-2); }
+  .duo .plus h3 { color: #7ee0a1; }
+  .duo .minus h3 { color: #ff8a7a; }
+  .lokal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .lokal .two { grid-template-columns: 1fr; } }
+  .lokal .two p { color: var(--ink-2); margin: 0 0 0.8em; }
+  .lokal .two h3 { margin-top: 8px; }
+  .yr { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 9vw, 4.6rem); line-height: 1; color: var(--accent); display: block; }
+  .sbkwrap { margin-top: 18px; }
+  .sbkwrap h3 { margin-bottom: 14px; }
+</style>

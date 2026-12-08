@@ -1,0 +1,94 @@
+---
+// Peta dunia pusat-pusat awal pertanian, dengan penggeser waktu.
+// Daratan: Natural Earth 1:110m (world-atlas). Tanggal per wilayah dari sumber yang dicantumkan di halaman.
+import { geoEqualEarth, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import land110 from 'world-atlas/land-110m.json';
+
+type Pusat = { nama: string; lon: number; lat: number; t: number; label: string; isi: string; dx?: number; dy?: number; anchor?: 'start' | 'end' | 'middle'; hl?: boolean };
+interface Props { pusat: Pusat[] }
+const { pusat } = Astro.props;
+const W = 960, H = 470;
+const proj = geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' } as any);
+const path = geoPath(proj);
+const landPath = path(feature(land110 as any, (land110 as any).objects.land) as any) ?? '';
+const sphere = path({ type: 'Sphere' } as any) ?? '';
+const pts = pusat.map((p) => { const [x, y] = proj([p.lon, p.lat])!; return { ...p, x, y }; });
+const STEPS = [12000, 11000, 10000, 9000, 8000, 7000, 6000, 5000, 4000];
+---
+<figure class="pp" data-steps={JSON.stringify(STEPS)}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Peta dunia pusat-pusat awal pertanian">
+    <path d={sphere} fill="#0b1124" stroke="#1f2a4d" />
+    <path d={landPath} fill="#1f2846" stroke="#34406a" stroke-width="0.6" />
+    {pts.map((p, i) => (
+      <g class="pc" data-i={i} data-t={p.t} tabindex="0" role="button" aria-label={`${p.nama}, ${p.label}`}>
+        <circle class="ring" cx={p.x} cy={p.y} r="16" />
+        <circle class="dot" cx={p.x} cy={p.y} r="7" />
+        <text x={p.x + (p.dx ?? 12)} y={p.y + (p.dy ?? 4)} text-anchor={p.anchor ?? 'start'}>{p.nama}</text>
+      </g>
+    ))}
+  </svg>
+  <div class="pp-ctl">
+    <label class="slider">
+      <span>Waktu</span>
+      <input class="pp-in" type="range" min="0" max={STEPS.length - 1} value={STEPS.length - 1} step="1" aria-label="Tahun lalu" />
+    </label>
+    <p class="pp-read"><strong class="pp-y"></strong> <span class="muted pp-n"></span></p>
+  </div>
+  <div class="pp-info" aria-live="polite">
+    {pts.map((p, i) => (
+      <div data-i={i} hidden>
+        <strong>{p.nama}</strong> <span class="muted">· {p.label}</span>
+        <p>{p.isi}</p>
+      </div>
+    ))}
+    <p class="pp-hint muted" data-hint>Ketuk titik di peta untuk membaca.</p>
+  </div>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.pp').forEach((fig) => {
+    const steps: number[] = JSON.parse(fig.dataset.steps!);
+    const inp = fig.querySelector<HTMLInputElement>('.pp-in')!;
+    const pcs = fig.querySelectorAll<SVGGElement>('.pc');
+    const infos = fig.querySelectorAll<HTMLElement>('.pp-info > div');
+    const hint = fig.querySelector<HTMLElement>('[data-hint]')!;
+    const y = fig.querySelector<HTMLElement>('.pp-y')!, n = fig.querySelector<HTMLElement>('.pp-n')!;
+    const render = () => {
+      const t = steps[Number(inp.value)];
+      let k = 0;
+      pcs.forEach((p) => { const on = Number(p.dataset.t) >= t; p.classList.toggle('on', on); if (on) k++; });
+      y.textContent = `${t.toLocaleString('id-ID')} tahun lalu`;
+      n.textContent = k === 0 ? 'Belum ada pertanian di mana pun.' : `${k} wilayah sudah mulai bertani.`;
+    };
+    const pick = (i: number) => {
+      pcs.forEach((p) => p.classList.toggle('sel', Number(p.dataset.i) === i));
+      infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+      hint.hidden = true;
+    };
+    pcs.forEach((p) => {
+      p.addEventListener('click', () => pick(Number(p.dataset.i)));
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(Number(p.dataset.i)); } });
+    });
+    inp.addEventListener('input', render);
+    render();
+  });
+</script>
+<style>
+  .pp { margin: 0; }
+  .pp svg { width: 100%; height: auto; display: block; }
+  .pc { cursor: pointer; outline: none; opacity: 0.18; transition: opacity 0.5s; }
+  .pc.on { opacity: 1; }
+  .pc .dot { fill: var(--accent); stroke: #0b1124; stroke-width: 2; }
+  .pc .ring { fill: var(--accent); opacity: 0; }
+  .pc.on .ring { animation: ping 2.4s ease-out infinite; }
+  .pc.sel .dot { fill: #fff; }
+  .pc text { fill: #e7ebff; font-size: 15px; font-family: var(--font-body); paint-order: stroke; stroke: #0b1124; stroke-width: 4px; }
+  @media (max-width: 640px) { .pc text { font-size: 22px; } }
+  @keyframes ping { 0% { opacity: 0.45; r: 7; } 100% { opacity: 0; r: 26; } }
+  @media (prefers-reduced-motion: reduce) { .pc.on .ring { animation: none; } }
+  .pp-ctl { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-top: 12px; }
+  .pp-read { margin: 0; }
+  .pp-y { font-family: var(--font-display); color: var(--accent); font-size: 1.3rem; margin-right: 6px; }
+  .pp-info { margin-top: 12px; min-height: 110px; }
+  .pp-info p { margin: 4px 0 0; color: var(--ink-2); }
+</style>

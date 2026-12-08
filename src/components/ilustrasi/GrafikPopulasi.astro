@@ -1,0 +1,100 @@
+---
+// Grafik populasi dunia (skala logaritmik) dengan penggeser untuk membaca angka.
+// Data: Our World in Data (HYDE, Gapminder, UN World Population Prospects).
+import data from '../../data/populasi-dunia.json';
+
+interface Props { dari: number; sampai: number; penanda?: { tahun: number; label: string }[]; uid: string }
+const { dari, sampai, penanda = [], uid } = Astro.props;
+const rows = (data as [number, number][]).filter(([y]) => y >= dari && y <= sampai);
+const W = 900, H = 340, L = 96, R = 20, T = 20, B = 46;
+const yMin = 1e6, yMax = 1e10;
+const X = (yr: number) => L + ((yr - dari) / (sampai - dari)) * (W - L - R);
+const Y = (p: number) => T + (1 - (Math.log10(p) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin))) * (H - T - B);
+const line = rows.map(([yr, p], i) => `${i ? 'L' : 'M'}${X(yr).toFixed(1)},${Y(p).toFixed(1)}`).join('');
+const area = `${line}L${X(rows[rows.length - 1][0]).toFixed(1)},${H - B}L${X(rows[0][0]).toFixed(1)},${H - B}Z`;
+const yTicks = [{ v: 1e6, l: '1 juta' }, { v: 1e7, l: '10 juta' }, { v: 1e8, l: '100 juta' }, { v: 1e9, l: '1 miliar' }, { v: 1e10, l: '10 miliar' }];
+const span = sampai - dari;
+const stepX = span > 5000 ? 2000 : span > 1000 ? 500 : 50;
+const xTicks: number[] = [];
+for (let v = Math.ceil(dari / stepX) * stepX; v <= sampai; v += stepX) xTicks.push(v);
+const fmtYr = (v: number) => (v < 0 ? `${(-v).toLocaleString('id-ID')} SM` : v === 0 ? '1 M' : `${v}`);
+---
+<figure class="gp" data-rows={JSON.stringify(rows)} data-dari={dari} data-sampai={sampai}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Grafik populasi dunia dari ${fmtYr(dari)} sampai ${sampai}`}>
+    <defs>
+      <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.35" /><stop offset="1" style="stop-color:var(--accent);stop-opacity:0" /></linearGradient>
+    </defs>
+    {yTicks.map((t) => (
+      <g>
+        <line x1={L} x2={W - R} y1={Y(t.v)} y2={Y(t.v)} stroke="rgba(255,255,255,.07)" />
+        <text x={L - 8} y={Y(t.v) + 4} text-anchor="end" class="ax">{t.l}</text>
+      </g>
+    ))}
+    {xTicks.map((v) => <text x={X(v)} y={H - B + 22} text-anchor="middle" class="ax">{fmtYr(v)}</text>)}
+    {penanda.map((m) => (
+      <g>
+        <line x1={X(m.tahun)} x2={X(m.tahun)} y1={T} y2={H - B} stroke="rgba(255,255,255,.18)" stroke-dasharray="3 5" />
+        <text x={X(m.tahun) + (X(m.tahun) > W - 200 ? -6 : 6)} y={T + 12} text-anchor={X(m.tahun) > W - 200 ? 'end' : 'start'} class="ax mk">{m.label}</text>
+      </g>
+    ))}
+    <path d={area} fill={`url(#${uid}-fill)`} />
+    <path d={line} fill="none" style="stroke:var(--accent)" stroke-width="2.5" />
+    <g class="gp-cur">
+      <line class="gp-v" y1={T} y2={H - B} stroke="#fff" stroke-opacity="0.5" />
+      <circle class="gp-c" r="6" fill="#fff" />
+    </g>
+  </svg>
+  <div class="gp-ctl">
+    <input class="gp-in" type="range" min={dari} max={sampai} step={span > 5000 ? 100 : 5} value={dari} aria-label="Pilih tahun" />
+    <p class="gp-read" aria-live="polite"><strong class="gp-yr"></strong> <span class="gp-pop"></span><br /><span class="muted gp-cmp"></span></p>
+  </div>
+  <figcaption class="muted">Skala tegak logaritmik: setiap garis berarti sepuluh kali lipat. Angka masa lalu adalah perkiraan. Data: Our World in Data (HYDE, Gapminder, PBB).</figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.gp').forEach((fig) => {
+    const rows: [number, number][] = JSON.parse(fig.dataset.rows!);
+    const dari = Number(fig.dataset.dari), sampai = Number(fig.dataset.sampai);
+    const W = 900, H = 340, L = 96, R = 20, T = 20, B = 46;
+    const X = (yr: number) => L + ((yr - dari) / (sampai - dari)) * (W - L - R);
+    const Y = (p: number) => T + (1 - (Math.log10(p) - 6) / 4) * (H - T - B);
+    const inp = fig.querySelector<HTMLInputElement>('.gp-in')!;
+    const v = fig.querySelector<SVGLineElement>('.gp-v')!, c = fig.querySelector<SVGCircleElement>('.gp-c')!;
+    const yrEl = fig.querySelector('.gp-yr')!, popEl = fig.querySelector('.gp-pop')!, cmp = fig.querySelector('.gp-cmp')!;
+    const at = (yr: number) => {
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0] >= yr) {
+          const [y0, p0] = rows[i - 1], [y1, p1] = rows[i];
+          const k = (yr - y0) / (y1 - y0);
+          return Math.pow(10, Math.log10(p0) + k * (Math.log10(p1) - Math.log10(p0)));
+        }
+      }
+      return rows[rows.length - 1][1];
+    };
+    const fmtP = (p: number) => (p >= 1e9 ? `${(p / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 })} miliar` : p < 1e7 ? `${(p / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} juta` : `${Math.round(p / 1e6).toLocaleString('id-ID')} juta`);
+    const JKT = 10.56e6, IDN = 281e6;
+    const render = () => {
+      const yr = Number(inp.value), p = at(yr);
+      v.setAttribute('x1', String(X(yr))); v.setAttribute('x2', String(X(yr)));
+      c.setAttribute('cx', String(X(yr))); c.setAttribute('cy', String(Y(p)));
+      yrEl.textContent = yr < 0 ? `${(-yr).toLocaleString('id-ID')} SM` : yr === 0 ? 'Awal Masehi' : `Tahun ${yr}`;
+      popEl.textContent = `± ${fmtP(p)} orang di seluruh dunia`;
+      cmp.textContent = p < JKT ? `Lebih sedikit dari penduduk Jakarta hari ini (± 10,6 juta).`
+        : p < IDN ? `Lebih sedikit dari penduduk Indonesia hari ini (± 281 juta).`
+        : `Sekitar ${(p / IDN).toLocaleString('id-ID', { maximumFractionDigits: 1 })} kali penduduk Indonesia hari ini.`;
+    };
+    inp.addEventListener('input', render);
+    render();
+  });
+</script>
+<style>
+  .gp { margin: 0; }
+  .gp svg { width: 100%; height: auto; display: block; }
+  .ax { fill: #7c82a3; font-size: 13px; font-family: var(--font-body); }
+  .ax.mk { fill: #cfd6ff; }
+  @media (max-width: 640px) { .ax { font-size: 19px; } }
+  .gp-ctl { margin-top: 10px; }
+  .gp-in { width: 100%; accent-color: var(--accent); }
+  .gp-read { margin: 8px 0 0; }
+  .gp-yr { font-family: var(--font-display); color: var(--accent); font-size: 1.3rem; margin-right: 6px; }
+  .gp figcaption { font-size: 0.8rem; margin-top: 10px; }
+</style>

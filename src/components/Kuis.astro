@@ -1,0 +1,42 @@
+---
+type Item = { q: string; o: string[]; a: number; e: string };
+interface Props { items: Item[]; judul?: string }
+const { items, judul = `${items.length} pertanyaan, tanpa nilai` } = Astro.props;
+---
+<section class="kuis">
+  <div class="narrow">
+    <span class="eyebrow reveal">Uji dirimu</span>
+    <h2 class="reveal">{judul}</h2>
+    <ol class="qs">
+      {items.map((k) => (
+        <li class="panel q reveal" data-a={k.a}>
+          <p class="qq">{k.q}</p>
+          <div class="opts">{k.o.map((o, j) => <button type="button" data-j={j}>{o}</button>)}</div>
+          <p class="exp" hidden>{k.e}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.kuis .q').forEach((q) => {
+    const ans = Number(q.dataset.a);
+    const btns = q.querySelectorAll<HTMLButtonElement>('.opts button');
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => { x.disabled = true; if (Number(x.dataset.j) === ans) x.classList.add('right'); });
+      if (Number(b.dataset.j) !== ans) b.classList.add('wrong');
+      (q.querySelector('.exp') as HTMLElement).hidden = false;
+    }));
+  });
+</script>
+<style>
+  .qs { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 16px; }
+  .qq { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+  .opts { display: grid; gap: 8px; }
+  .opts button { text-align: left; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+  .opts button:hover:not(:disabled) { border-color: var(--ink-3); }
+  .opts button:disabled { cursor: default; opacity: 0.6; }
+  .opts button.right { border-color: #7ee0a1; background: rgba(126, 224, 161, 0.12); opacity: 1; }
+  .opts button.wrong { border-color: #ff8a7a; background: rgba(255, 138, 122, 0.12); opacity: 1; }
+  .exp { margin: 14px 0 0; color: var(--ink-2); }
+</style>

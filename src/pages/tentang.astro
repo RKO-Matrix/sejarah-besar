@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Tentang" description="Misi, metode bercerita, dan standar akurasi ilmiah Sejarah Besar.">
+  <section>
+    <div class="narrow">
+      <span class="eyebrow">Tentang</span>
+      <h1 style="font-size:clamp(2.4rem,6vw,4rem)">Supaya kita merasa kecil, sekaligus istimewa.</h1>
+      <p class="lead">
+        Sejarah Besar adalah gerakan edukasi yang menceritakan sejarah alam semesta, dari Big Bang hingga hari ini,
+        dalam Bahasa Indonesia. Tujuannya sederhana: membangkitkan rasa kagum dan rasa ingin tahu tentang siapa kita
+        dan di mana posisi kita di alam semesta.
+      </p>
+
+      <h2 class="h">Delapan ambang</h2>
+      <p>
+        Kami memakai kerangka <strong>Big History</strong> yang dikembangkan sejarawan David Christian dan disebarkan
+        sebagai kurikulum terbuka oleh <a href="https://www.oerproject.com/Big-History" rel="noopener">OER Project</a>.
+        Sejarah dibagi menjadi delapan <em>ambang</em> (threshold), saat-saat ketika sesuatu yang lebih rumit muncul
+        karena kondisinya "pas", yang disebut <em>kondisi Goldilocks</em>.
+      </p>
+      <p>
+        Kami tidak sekadar menerjemahkan. Kami mengadaptasi: memakai contoh dari Nusantara, menulis untuk pembaca muda
+        Indonesia, dan menambahkan temuan-temuan terbaru.
+      </p>
+
+      <h2 class="h">Cara kami bercerita</h2>
+      <ol class="steps">
+        <li><strong>Pancing.</strong> Satu fakta yang membuatmu berhenti menggulir.</li>
+        <li><strong>Balikkan.</strong> Patahkan gambaran yang selama ini kita kira benar.</li>
+        <li><strong>Perdalam.</strong> Lapis demi lapis, bagi siapa pun yang ingin tahu lebih banyak.</li>
+      </ol>
+      <p>
+        Kami tidak berusaha lengkap sejak hari pertama. Setiap ambang dimulai dari pengalaman yang membangkitkan rasa
+        kagum, lalu kedalamannya bertambah dari waktu ke waktu.
+      </p>
+
+      <h2 class="h" id="akurasi">Standar akurasi</h2>
+      <p>Viral itu penting, tetapi akurasi tidak bisa ditawar. Karena itu:</p>
+      <ul class="std">
+        <li><strong>Setiap angka punya sumber.</strong> Daftar sumber ilmiah tercantum di bagian bawah setiap halaman.</li>
+        <li>
+          <strong>Tingkat keyakinan dibedakan.</strong> Kami menandai mana yang <span class="k kuat">bukti kuat</span>,
+          mana yang <span class="k hip">hipotesis</span>, dan mana yang <span class="k bel">belum diketahui</span>.
+        </li>
+        <li><strong>Draf ditandai.</strong> Halaman yang belum ditinjau pengulas sains diberi label "Draf".</li>
+        <li><strong>Koreksi terbuka.</strong> Menemukan kesalahan? Laporkan lewat komunitas. Kami perbaiki dan catat.</li>
+        <li><strong>Angka dibulatkan secara jujur.</strong> "± 13,8 miliar tahun" berarti para ilmuwan mengukurnya sebagai 13,787 ± 0,020 miliar tahun.</li>
+      </ul>
+
+      <h2 class="h">Status</h2>
+      <p>
+        Versi awal. Kedelapan ambang sudah lengkap. Ambang 1, 2, 3, dan 6 sudah ditinjau; Ambang 4, 5, 7, dan 8 sedang ditinjau.
+        Video pendek pertama (Big Bang) sudah tersedia; video berikutnya menyusul di TikTok, Reels, dan YouTube Shorts.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .h { font-size: clamp(1.5rem, 3vw, 2rem); margin-top: 2.2em; }
+  .steps, .std { padding-left: 1.2em; display: grid; gap: 10px; }
+  .steps li, .std li { color: var(--ink-2); }
+  .steps strong, .std strong { color: var(--ink); }
+  .k { padding: 1px 8px; border-radius: 999px; color: #0b0d1c; font-size: 0.85em; font-weight: 600; }
+  .kuat { background: #7ee0a1; } .hip { background: #ffb36b; } .bel { background: #9aa3c7; }
+</style>

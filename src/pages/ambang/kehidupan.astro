@@ -1,0 +1,444 @@
+---
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import Komunitas from '../../components/Komunitas.astro';
+import Kuis from '../../components/Kuis.astro';
+import Sumber from '../../components/Sumber.astro';
+import PetaNusantara from '../../components/PetaNusantara.astro';
+import PetaZamanEs from '../../components/ilustrasi/PetaZamanEs.astro';
+import SeleksiAlam from '../../components/ilustrasi/SeleksiAlam.astro';
+import PohonKeluarga from '../../components/ilustrasi/PohonKeluarga.astro';
+import { AMBANG } from '../../data/ambang';
+import '../../styles/ambang.css';
+
+const a = AMBANG[4];
+const prev = AMBANG[3];
+const next = AMBANG[5];
+
+// Sejarah Bumi (4,54 miliar tahun) dipadatkan menjadi 24 jam.
+const UMUR = 4540; // juta tahun
+type Ev = { t: number; n: string; isi: string; k: 'kuat' | 'hipotesis' };
+const peristiwa: Ev[] = [
+  { t: 4540, n: 'Bumi terbentuk', k: 'kuat', isi: 'Planet muda yang panas, dihujani batuan sisa pembentukan Tata Surya.' },
+  { t: 4200, n: 'Nenek moyang bersama semua makhluk hidup?', k: 'hipotesis', isi: 'Menurut perhitungan dari gen-gen tertua, nenek moyang bersama semua makhluk hidup mungkin sudah ada sekitar 4,2 miliar tahun lalu. Belum ada fosilnya.' },
+  { t: 3480, n: 'Jejak kehidupan tertua yang meyakinkan', k: 'kuat', isi: 'Stromatolit, lapisan batu yang dibangun koloni mikroba, di Pilbara, Australia Barat, berumur sekitar 3,48 miliar tahun.' },
+  { t: 2400, n: 'Oksigen mulai menumpuk di udara', k: 'kuat', isi: 'Bakteri biru-hijau (sianobakteri) menghasilkan oksigen dari cahaya Matahari. Lama-kelamaan oksigen menumpuk di udara dan mengubah planet ini selamanya.' },
+  { t: 1650, n: 'Sel kompleks', k: 'kuat', isi: 'Sel berinti (eukariota) muncul, salah satunya karena sebuah sel menelan bakteri yang kemudian menjadi mitokondria, "pembangkit listrik" di setiap selmu.' },
+  { t: 575, n: 'Hewan pertama yang terlihat mata', k: 'kuat', isi: 'Fosil makhluk lunak bertubuh lebih besar muncul. Sebelum ini, hampir seluruh kehidupan terlalu kecil untuk dilihat.' },
+  { t: 539, n: 'Ledakan Kambrium', k: 'kuat', isi: 'Dalam waktu yang singkat menurut ukuran geologi, muncul hewan bermata, bercangkang, dan berkaki. Sebagian besar kelompok hewan modern berasal dari masa ini.' },
+  { t: 470, n: 'Tumbuhan naik ke darat', k: 'kuat', isi: 'Spora tumbuhan darat tertua. Daratan yang semula gundul mulai menghijau.' },
+  { t: 230, n: 'Dinosaurus pertama', k: 'kuat', isi: 'Dinosaurus hidup di Bumi selama lebih dari 160 juta tahun, dan keturunannya masih ada: burung.' },
+  { t: 66, n: 'Dinosaurus punah', k: 'kuat', isi: 'Asteroid selebar sekitar 10 km menghantam Chicxulub, Meksiko. Dinosaurus non-unggas punah; mamalia kecil mendapat kesempatan.' },
+  { t: 0.3, n: 'Homo sapiens', k: 'kuat', isi: 'Manusia modern muncul di Afrika. Seluruh sejarah tertulis manusia hanya mengisi detik-detik terakhir.' },
+];
+const jam = (t: number) => ((UMUR - t) / UMUR) * 24;
+const fmtJam = (h: number) => {
+  const tot = Math.round(h * 3600), hh = Math.floor(tot / 3600), mm = Math.floor((tot % 3600) / 60), ss = tot % 60;
+  return `${String(hh).padStart(2, '0')}.${String(mm).padStart(2, '0')}${hh === 23 && mm === 59 ? `.${String(ss).padStart(2, '0')}` : ''}`;
+};
+const fmtT = (t: number) => (t >= 1000 ? `${(t / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} miliar tahun lalu` : t >= 1 ? `${t.toLocaleString('id-ID')} juta tahun lalu` : `${Math.round(t * 1000).toLocaleString('id-ID')} ribu tahun lalu`);
+const evs = peristiwa.map((e) => ({ ...e, h: jam(e.t), label: fmtJam(jam(e.t)), when: fmtT(e.t) }));
+const CX = 170, CY = 170, RR = 138;
+const pos = (h: number, r: number) => { const a = (h / 24) * Math.PI * 2 - Math.PI / 2; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+const arc = (h0: number, h1: number, r: number) => {
+  const [x0, y0] = pos(h0, r), [x1, y1] = pos(h1, r);
+  return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${h1 - h0 > 12 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+};
+
+const situs = [
+  { id: 'ternate', nama: 'Ternate', lon: 127.33, lat: 0.8, warna: '#7ee0a1', dy: -12,
+    isi: 'Pada Februari 1858, dari Ternate, Alfred Russel Wallace mengirim esai kepada Charles Darwin. Isinya gagasan seleksi alam, yang dipikirkannya sendiri saat sakit demam. Esai itu dibacakan bersama tulisan Darwin di London pada 1 Juli 1858.' },
+  { id: 'lombok', nama: 'Selat Lombok', lon: 115.75, lat: -8.75, warna: '#7ee0a1', dy: 26, anchor: 'end' as const, dx: -6,
+    isi: 'Bali dan Lombok hanya berjarak sekitar 35 km, tetapi Wallace mencatat burung-burungnya sangat berbeda. Selat ini dalam, sehingga tetap menjadi laut bahkan saat zaman es.' },
+  { id: 'kalimantan', nama: 'Kalimantan', lon: 113.9, lat: 0.6, warna: '#ffb36b',
+    isi: 'Bagian dari Sundaland. Orangutan, bekantan, dan banyak hewan lain berkerabat dengan hewan daratan Asia.' },
+  { id: 'sulawesi', nama: 'Sulawesi', lon: 121.0, lat: -2.0, warna: '#c9a2ff', dx: 12,
+    isi: 'Pulau yang tidak tersambung ke Asia maupun Australia, bahkan saat zaman es. Anoa, babirusa, dan burung maleo tidak ditemukan di tempat lain di dunia.' },
+  { id: 'komodo', nama: 'Komodo', lon: 119.49, lat: -8.55, warna: '#c9a2ff', dy: 24,
+    isi: 'Kadal terbesar di dunia hidup di Pulau Komodo, Rinca, Flores, dan sekitarnya, di kawasan Wallacea.' },
+  { id: 'kepalaburung', nama: 'Kepala Burung', lon: 132.5, lat: -1.3, warna: '#7ac7ff', dy: -12,
+    isi: 'Semenanjung Kepala Burung, Papua, termasuk Raja Ampat, adalah rumah bagi 574 spesies karang pembentuk terumbu, paling kaya di dunia.' },
+  { id: 'papua', nama: 'Papua', lon: 138.5, lat: -4.6, warna: '#ff8a7a', dy: 22,
+    isi: 'Bagian dari Sahul, yang dulu tersambung ke Australia. Kanguru pohon, kasuari, dan burung cenderawasih berkerabat dengan hewan Australia.' },
+];
+
+const kuis = [
+  { q: 'Kalau sejarah Bumi dipadatkan menjadi 24 jam, kapan hewan pertama yang terlihat mata muncul?',
+    o: ['Sekitar pukul 06.00', 'Sekitar pukul 12.00', 'Sekitar pukul 21.00'], a: 2,
+    e: 'Selama sebagian besar sejarah Bumi, kehidupan hanya berupa makhluk bersel satu yang terlalu kecil untuk dilihat.' },
+  { q: 'Dari mana sebagian besar oksigen pertama di udara Bumi berasal?',
+    o: ['Letusan gunung api', 'Bakteri yang berfotosintesis', 'Pohon-pohon raksasa'], a: 1,
+    e: 'Sianobakteri mulai menghasilkan oksigen miliaran tahun sebelum ada tumbuhan darat.' },
+  { q: 'Dalam permainan seleksi alam, apa yang berubah dari generasi ke generasi?',
+    o: ['Warna setiap kumbang selama hidupnya', 'Komposisi populasi, karena kumbang yang tersamar lebih banyak bertahan dan berkembang biak', 'Selera burung'], a: 1,
+    e: 'Individu tidak berevolusi. Populasi yang berevolusi, karena sifat yang membantu bertahan hidup lebih sering diwariskan.' },
+  { q: 'Kenapa hewan di Bali dan Lombok bisa sangat berbeda padahal jaraknya dekat?',
+    o: ['Iklimnya berbeda jauh', 'Selat Lombok dalam, sehingga tetap menjadi laut bahkan saat zaman es dan memisahkan hewan Asia dari hewan Wallacea', 'Manusia memindahkan hewannya'], a: 1,
+    e: 'Saat zaman es, Bali menyatu dengan Jawa dan Asia. Lombok tidak pernah tersambung. Itulah Garis Wallace.' },
+];
+
+const sumber = [
+  { t: 'Koonin, E. V. & Novozhilov, A. S. (2009). Origin and evolution of the genetic code: the universal enigma. IUBMB Life 61, 99–111.', u: 'https://doi.org/10.1002/iub.146', n: 'Kode genetik yang hampir universal.' },
+  { t: 'Moody, E. R. R. et al. (2024). The nature of the last universal common ancestor and its impact on the early Earth system. Nature Ecology & Evolution 8, 1654–1666.', u: 'https://doi.org/10.1038/s41559-024-02461-1', n: 'Perkiraan umur nenek moyang bersama semua makhluk hidup: ± 4,2 miliar tahun.' },
+  { t: 'Djokic, T. et al. (2017). Earliest signs of life on land preserved in ca. 3.5 Ga hot spring deposits. Nature Communications 8, 15263.', u: 'https://doi.org/10.1038/ncomms15263', n: 'Jejak kehidupan 3,48 miliar tahun di Pilbara.' },
+  { t: 'Allwood, A. C. et al. (2006). Stromatolite reef from the Early Archaean era of Australia. Nature 441, 714–718.', u: 'https://doi.org/10.1038/nature04764', n: 'Stromatolit purba.' },
+  { t: 'Allwood, A. C. et al. (2018). Reassessing evidence of life in 3,700-million-year-old rocks of Greenland. Nature 563, 241–244.', u: 'https://doi.org/10.1038/s41586-018-0610-4', n: 'Klaim kehidupan 3,7 miliar tahun dipertanyakan.' },
+  { t: 'Miller, S. L. (1953). A Production of Amino Acids Under Possible Primitive Earth Conditions. Science 117, 528–529.', u: 'https://doi.org/10.1126/science.117.3046.528', n: 'Percobaan Miller.' },
+  { t: 'Lyons, T. W., Reinhard, C. T. & Planavsky, N. J. (2014). The rise of oxygen in Earth’s early ocean and atmosphere. Nature 506, 307–315.', u: 'https://doi.org/10.1038/nature13068', n: 'Peristiwa Oksidasi Besar.' },
+  { t: 'Sagan, L. (1967). On the origin of mitosing cells. Journal of Theoretical Biology 14, 225–274.', u: 'https://doi.org/10.1016/0022-5193(67)90079-3', n: 'Teori endosimbiosis (Lynn Margulis).' },
+  { t: 'Parfrey, L. W. et al. (2011). Estimating the timing of early eukaryotic diversification with multigene molecular clocks. PNAS 108, 13624–13629.', u: 'https://doi.org/10.1073/pnas.1110633108', n: 'Umur sel kompleks (eukariota).' },
+  { t: 'Wellman, C. H., Osterloff, P. L. & Mohiuddin, U. (2003). Fragments of the earliest land plants. Nature 425, 282–285.', u: 'https://doi.org/10.1038/nature01884', n: 'Tumbuhan darat tertua.' },
+  { t: 'International Commission on Stratigraphy. International Chronostratigraphic Chart.', u: 'https://stratigraphy.org/chart', n: 'Batas Kambrium (538,8 juta tahun) dan periode geologi lain.' },
+  { t: 'Schulte, P. et al. (2010). The Chicxulub Asteroid Impact and Mass Extinction at the Cretaceous-Paleogene Boundary. Science 327, 1214–1218.', u: 'https://doi.org/10.1126/science.1177265', n: 'Penyebab punahnya dinosaurus.' },
+  { t: 'Kumar, S. et al. (2022). TimeTree 5: An Expanded Resource for Species Divergence Times. Molecular Biology and Evolution 39, msac174.', u: 'https://doi.org/10.1093/molbev/msac174', n: 'Waktu berpisahnya garis keturunan (pohon keluarga).' },
+  { t: 'Cook, L. M. et al. (2012). Selective bird predation on the peppered moth: the last experiment of Michael Majerus. Biology Letters 8, 609–612.', u: 'https://doi.org/10.1098/rsbl.2011.1136', n: 'Seleksi alam oleh burung pada ngengat.' },
+  { t: 'Lenski, R. E. & Travisano, M. (1994). Dynamics of adaptation and diversification: a 10,000-generation experiment with bacterial populations. PNAS 91, 6808–6814.', u: 'https://doi.org/10.1073/pnas.91.15.6808', n: 'Evolusi bakteri yang diamati langsung.' },
+  { t: 'Darwin, C. & Wallace, A. R. (1858). On the Tendency of Species to form Varieties. Journal of the Proceedings of the Linnean Society: Zoology 3, 45–62.', u: 'https://doi.org/10.1111/j.1096-3642.1858.tb02500.x', n: 'Esai Wallace dari Ternate.' },
+  { t: 'Wallace, A. R. (1863). On the Physical Geography of the Malay Archipelago. Journal of the Royal Geographical Society 33, 217–234.', u: 'https://doi.org/10.2307/1798448', n: 'Batas fauna Asia dan Australia.' },
+  { t: 'Voris, H. K. (2000). Maps of Pleistocene sea levels in Southeast Asia. Journal of Biogeography 27, 1153–1167.', u: 'https://doi.org/10.1046/j.1365-2699.2000.00489.x', n: 'Garis pantai zaman es.' },
+  { t: 'Clark, P. U. et al. (2009). The Last Glacial Maximum. Science 325, 710–714.', u: 'https://doi.org/10.1126/science.1172873', n: 'Waktu puncak zaman es terakhir.' },
+  { t: 'NOAA NCEI. ETOPO1 Global Relief Model (via ERDDAP).', u: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', n: 'Data kedalaman laut untuk peta zaman es.' },
+  { t: 'Veron, J. E. N. et al. (2009). Delineating the Coral Triangle. Galaxea 11, 91–100.', u: 'https://doi.org/10.3755/galaxea.11.91', n: 'Segitiga Terumbu Karang: 76% spesies karang dunia; 574 spesies di Kepala Burung.' },
+  { t: 'OER Project. Big History Project, Unit 5: Life.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
+];
+---
+<Base
+  title="Ambang 5: Kehidupan di Bumi"
+  description="Kamu masih bersaudara dengan pohon mangga di halaman. Kisah kehidupan dari mikroba pertama, seleksi alam, sampai Garis Wallace."
+  accent={a.warna}
+>
+  <section class="a-hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="narrow" style="position:relative">
+      <span class="eyebrow">Ambang 5 · {a.kapan}</span>
+      <h1>Kehidupan di Bumi</h1>
+      <p class="lead hook">
+        Kamu masih bersaudara dengan pohon mangga di halaman. Selmu dan sel daunnya membaca
+        <strong>kode genetik yang hampir sama</strong>, warisan dari satu nenek moyang yang hidup miliaran tahun lalu.
+      </p>
+      <p class="draft-flag">● Draf: menunggu tinjauan</p>
+    </div>
+  </section>
+
+  <!-- TURN: jam 24 jam -->
+  <section class="hari">
+    <div class="narrow prose">
+      <span class="eyebrow reveal">Hampir seluruh sejarah kehidupan tidak terlihat</span>
+      <h2 class="reveal">Kalau sejarah Bumi adalah satu hari</h2>
+      <p class="reveal">
+        Bayangkan 4,54 miliar tahun sejarah Bumi dipadatkan menjadi 24 jam. Bumi lahir tepat tengah malam. Kehidupan sudah
+        meninggalkan jejak sebelum pukul enam pagi. Tetapi setelah itu, hampir sepanjang hari, yang ada hanya makhluk bersel satu:
+        bakteri dan kerabatnya. Hewan yang bisa dilihat mata baru muncul menjelang <strong>pukul sembilan malam</strong>.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel hj reveal">
+        <svg class="dial" viewBox="0 0 340 340" role="img" aria-label="Jam 24 jam sejarah Bumi">
+          <circle cx={CX} cy={CY} r={RR + 14} fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+          <path d={arc(evs[2].h, evs[5].h, RR)} stroke="#7ee0a1" stroke-opacity="0.35" stroke-width="14" fill="none" />
+          <path d={arc(evs[5].h, 23.9999, RR)} stroke="#ffb36b" stroke-opacity="0.55" stroke-width="14" fill="none" />
+          {Array.from({ length: 24 }, (_, i) => { const [x0, y0] = pos(i, RR - 12), [x1, y1] = pos(i, RR - (i % 6 ? 18 : 24)); return <line x1={x0} y1={y0} x2={x1} y2={y1} stroke="#7c82a3" stroke-width={i % 6 ? 1 : 2} />; })}
+          {[0, 6, 12, 18].map((i) => { const [x, y] = pos(i, RR - 38); return <text x={x} y={y + 5} text-anchor="middle" class="hr">{String(i).padStart(2, '0')}.00</text>; })}
+          {evs.map((e, i) => { const [x, y] = pos(e.h, RR); return <circle class="ev" data-i={i} cx={x} cy={y} r="5.5" />; })}
+          <line id="hj-hand" x1={CX} y1={CY} x2={CX} y2={CY - RR + 26} stroke="#eef0fa" stroke-width="3" stroke-linecap="round" />
+          <circle cx={CX} cy={CY} r="6" fill="#eef0fa" />
+        </svg>
+        <div class="hj-side">
+          <div class="hj-list" role="group" aria-label="Peristiwa">
+            {evs.map((e, i) => <button type="button" data-i={i} aria-pressed={i === 2 ? 'true' : 'false'}><span>{e.label}</span>{e.n}</button>)}
+          </div>
+          <div class="hj-info" aria-live="polite">
+            {evs.map((e, i) => (
+              <div data-i={i} hidden={i !== 2}>
+                <p class="hj-when">pukul {e.label} <span class="muted">· {e.when}</span> <span class={`pill k-${e.k}`}>{e.k === 'kuat' ? 'Bukti kuat' : 'Hipotesis'}</span></p>
+                <p>{e.isi}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="hj-key"><span><i style="--c:#7ee0a1"></i>Hanya mikroba</span><span><i style="--c:#ffb36b"></i>Ada makhluk yang terlihat mata</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: asal-usul -->
+  <section class="asal5">
+    <div class="narrow prose reveal">
+      <span class="eyebrow">Memperdalam</span>
+      <h2>Dari kimia menjadi hidup</h2>
+      <p class="lead">
+        Bagaimana benda mati menjadi hidup? Ini salah satu pertanyaan terbesar sains, dan jujur saja: kita belum tahu
+        jawabannya.
+      </p>
+      <p>
+        Yang kita tahu, bahan-bahannya mudah terbentuk. Pada 1953, Stanley Miller mengalirkan percikan listrik ke dalam
+        campuran gas dan air, meniru Bumi muda. Dalam seminggu, terbentuk asam amino, bahan penyusun protein. Bahan-bahan
+        kehidupan bahkan ditemukan di dalam meteorit.
+      </p>
+      <p>
+        Langkah besarnya adalah molekul yang bisa <strong>menyalin dirinya sendiri</strong>. Begitu ada penyalin, salinan yang
+        sedikit lebih baik akan lebih banyak, dan evolusi mulai berjalan. Banyak ilmuwan menduga penyalin pertama adalah RNA,
+        saudara DNA. Tempatnya mungkin di sumber air panas di dasar laut, atau di kolam-kolam dangkal di daratan.
+      </p>
+      <p>
+        Apa itu hidup? Definisi sederhana: sesuatu yang <strong>mengambil energi dari lingkungannya, berkembang biak, dan
+        bisa beradaptasi</strong> dari generasi ke generasi.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: oksigen & sel -->
+  <section class="oks">
+    <div class="narrow prose reveal">
+      <h2>Bakteri yang mengubah langit</h2>
+      <p>
+        Sekitar 2,4 miliar tahun lalu, oksigen mulai menumpuk di udara. Penyebabnya sianobakteri, bakteri biru-hijau yang
+        memakai cahaya Matahari untuk membuat makanan dan membuang oksigen sebagai sisa. Bagi banyak mikroba saat itu,
+        oksigen adalah racun. Bagi kita, itu napas.
+      </p>
+      <p>
+        Lalu terjadi kerja sama yang paling penting dalam sejarah kehidupan. Sebuah sel menelan bakteri, tetapi tidak
+        mencernanya. Bakteri itu terus hidup di dalamnya dan menjadi <strong>mitokondria</strong>, pembangkit energi di
+        setiap sel tubuhmu. Mitokondria masih punya DNA-nya sendiri, jejak masa lalunya sebagai bakteri. Dengan cara serupa,
+        sel tumbuhan menelan sianobakteri yang menjadi kloroplas.
+      </p>
+    </div>
+    <div class="wrap">
+      <div class="panel endo reveal">
+        <svg viewBox="0 0 900 220" role="img" aria-label="Tiga tahap endosimbiosis: sel besar, menelan bakteri, bakteri menjadi mitokondria">
+          <defs>
+            <radialGradient id="en-cell" cx="0.4" cy="0.4"><stop offset="0" stop-color="#2c3a5e" /><stop offset="1" stop-color="#1a2440" /></radialGradient>
+          </defs>
+          {[0, 1, 2].map((s) => {
+            const x = 150 + s * 300;
+            return (
+              <g>
+                <ellipse cx={x} cy="100" rx="105" ry="78" fill="url(#en-cell)" stroke="#7ac7ff" stroke-width="2" />
+                <circle cx={x - 30} cy="88" r="24" fill="#3e4f80" stroke="#9fb6ff" />
+                <text x={x - 30} y="92" text-anchor="middle" class="en sm">inti</text>
+                {s === 0 && <g class="bac"><ellipse cx={x + 140} cy="60" rx="22" ry="11" fill="#ff8a7a" /><text x={x + 140} y="40" text-anchor="middle" class="en">bakteri</text></g>}
+                {s === 1 && <g><path d={`M${x + 55},${100 - 50} q 40,10 40,50 q 0,40 -40,50`} fill="none" stroke="#7ac7ff" stroke-width="2" stroke-dasharray="5 4" /><ellipse cx={x + 62} cy="100" rx="22" ry="11" fill="#ff8a7a" /></g>}
+                {s === 2 && [[40, 70], [55, 120], [10, 135], [60, 90]].map(([dx, dy]) => <ellipse class="mito" cx={x + dx} cy={dy} rx="17" ry="8" fill="#ff8a7a" />)}
+                <text x={x} y="205" text-anchor="middle" class="en">{['Sel besar dan bakteri', 'Ditelan, tetapi tidak dicerna', 'Menjadi mitokondria'][s]}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <p class="muted tiny">Ilustrasi sederhana teori endosimbiosis, yang dipelopori Lynn Margulis pada 1967.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEPEN: seleksi alam -->
+  <section class="sa">
+    <div class="narrow prose reveal">
+      <h2>Coba sendiri: jadi burung</h2>
+      <p>
+        Bagaimana makhluk hidup menjadi begitu cocok dengan lingkungannya? Tidak ada yang merancangnya. Caranya sederhana:
+        anak tidak persis sama dengan induknya, sebagian lebih mudah bertahan hidup, dan yang bertahan mewariskan sifatnya.
+        Ulangi selama ribuan generasi. Itulah <strong>seleksi alam</strong>.
+      </p>
+      <p>Di bawah ini, kamu burung yang lapar di pantai pasir hitam. Kumbang yang selamat akan berkembang biak.</p>
+    </div>
+    <div class="wrap"><div class="panel selwrap reveal"><SeleksiAlam /></div></div>
+    <div class="narrow prose">
+      <p class="reveal">
+        Ini bukan sekadar permainan. Di Inggris, ngengat <em>Biston betularia</em> yang berwarna gelap menjadi umum saat
+        pohon-pohon menghitam oleh jelaga pabrik, lalu menjadi langka lagi setelah udara bersih. Percobaan lapangan
+        menunjukkan burung memang lebih sering memakan ngengat yang mencolok.
+      </p>
+    </div>
+  </section>
+
+  <!-- DEEPEN: pohon keluarga -->
+  <section class="pohon">
+    <div class="narrow prose reveal">
+      <h2>Pohon keluargamu</h2>
+      <p>
+        Kalau semua makhluk hidup berasal dari nenek moyang yang sama, kita bisa bertanya: sudah berapa lama kita "berpisah"
+        dari kerabat kita? DNA menjawabnya. Makin banyak perbedaan DNA, makin lama perpisahannya.
+      </p>
+    </div>
+    <div class="wrap"><div class="panel pkwrap reveal"><PohonKeluarga /></div></div>
+  </section>
+
+  <!-- BUKTI -->
+  <section class="bukti">
+    <div class="narrow reveal">
+      <span class="eyebrow">Bagaimana kita tahu?</span>
+      <h2>Tiga saksi yang saling menguatkan</h2>
+    </div>
+    <div class="wrap three">
+      <div class="panel reveal">
+        <span class="n">1</span>
+        <h3>Fosil</h3>
+        <p>Lapisan batuan tersusun seperti halaman buku. Di lapisan tertua hanya ada jejak mikroba; hewan, tumbuhan darat, dan mamalia muncul di lapisan yang makin muda, selalu dalam urutan yang sama.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">2</span>
+        <h3>DNA</h3>
+        <p>Semua makhluk hidup memakai kode genetik yang hampir sama. Pohon keluarga yang disusun dari DNA cocok dengan urutan yang terlihat di fosil, padahal keduanya diteliti dengan cara yang sama sekali berbeda.</p>
+      </div>
+      <div class="panel reveal">
+        <span class="n">3</span>
+        <h3>Evolusi yang teramati</h3>
+        <p>Sejak 1988, ilmuwan di Amerika memelihara bakteri selama puluhan ribu generasi dan melihatnya berevolusi. Di rumah sakit, bakteri yang kebal antibiotik adalah evolusi yang terjadi di depan mata kita.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATAS -->
+  <section class="batas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Batas pengetahuan</span>
+      <h2>Yang belum kita ketahui</h2>
+      <dl class="open">
+        <div><dt>Bagaimana kehidupan dimulai?</dt><dd>Kita tahu bahan-bahannya bisa terbentuk sendiri, tetapi belum ada yang berhasil menunjukkan bagaimana kimia berubah menjadi sel hidup pertama.</dd></div>
+        <div><dt>Kapan kehidupan pertama muncul?</dt><dd>Jejak yang meyakinkan berumur sekitar 3,5 miliar tahun. Klaim yang lebih tua, seperti batuan 3,7 miliar tahun di Greenland, masih diperdebatkan.</dd></div>
+        <div><dt>Apakah ada kehidupan di tempat lain?</dt><dd>Mars pernah punya air. Bulan Jupiter dan Saturnus, Europa dan Enceladus, menyimpan lautan di bawah es. Sampai sekarang belum ada bukti kehidupan di luar Bumi.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- LOKAL -->
+  <section class="lokal">
+    <div class="wrap">
+      <div class="narrow reveal" style="margin-bottom:28px">
+        <span class="eyebrow">Dari Indonesia</span>
+        <h2>Garis tak terlihat di tengah Nusantara</h2>
+        <p class="lead">
+          Di Sumatra dan Kalimantan ada harimau dan orangutan, kerabat hewan Asia. Di Papua ada kanguru pohon dan kasuari,
+          kerabat hewan Australia. Di antaranya, Sulawesi dan Nusa Tenggara punya hewan yang tidak ada di tempat lain.
+          Kenapa?
+        </p>
+      </div>
+      <div class="panel reveal">
+        <PetaZamanEs uid="es5" />
+      </div>
+      <div class="narrow prose" style="margin-top:28px">
+        <p class="reveal">
+          Turunkan permukaan laut di peta di atas. Saat zaman es, air laut membeku menjadi lapisan es raksasa di kutub, dan
+          permukaan laut turun sekitar 120 meter. Sumatra, Jawa, Bali, dan Kalimantan menyatu dengan Asia menjadi
+          <strong>Sundaland</strong>; Papua menyatu dengan Australia menjadi <strong>Sahul</strong>. Hewan bisa berjalan kaki
+          ke sana. Tetapi selat-selat di antaranya, seperti Selat Lombok dan Selat Makassar, terlalu dalam. Hewan darat di
+          pulau-pulau di tengahnya terisolasi selama jutaan tahun dan berevolusi dengan caranya sendiri.
+        </p>
+      </div>
+      <div class="panel reveal" style="margin-top:18px">
+        <PetaNusantara situs={situs} garisWallace uid="p5" label="Peta Garis Wallace dan keanekaragaman hayati Indonesia" />
+      </div>
+      <div class="two">
+        <div class="panel reveal surat">
+          <span class="yr">1858</span>
+          <h3>Surat dari Ternate</h3>
+          <p>
+            Alfred Russel Wallace menjelajahi Nusantara selama delapan tahun dan mengumpulkan lebih dari 125.000
+            spesimen. Saat terbaring demam di Maluku, ia memahami cara kerja seleksi alam. Esainya, dikirim dari Ternate,
+            sampai ke Charles Darwin, yang ternyata sudah memikirkan gagasan yang sama selama dua puluh tahun. Keduanya
+            diumumkan bersama di London pada 1858.
+          </p>
+          <p>Salah satu gagasan terpenting dalam sejarah sains lahir di kepulauan kita.</p>
+        </div>
+        <div class="panel reveal">
+          <span class="yr">76%</span>
+          <h3>Pusat terumbu karang dunia</h3>
+          <p>
+            Segitiga Terumbu Karang, dari Filipina dan Indonesia sampai Kepulauan Solomon, menyimpan 605 spesies karang
+            pembentuk terumbu: 76% dari seluruh spesies di dunia. Yang paling kaya adalah Kepala Burung, Papua, termasuk
+            Raja Ampat, dengan 574 spesies.
+          </p>
+          <p>
+            Karang sendiri adalah contoh kerja sama yang sangat tua: hewan kecil yang menampung alga di dalam selnya. Alga
+            memberi makanan dari cahaya Matahari, karang memberi tempat tinggal.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKAS -->
+  <section class="ringkas">
+    <div class="narrow reveal">
+      <span class="eyebrow">Ambang 5 dalam satu layar</span>
+      <div class="sum">
+        <div><h4>Apa yang muncul</h4><p>Makhluk hidup: sesuatu yang mengambil energi, berkembang biak, dan beradaptasi. Dari satu sel sederhana, seleksi alam menghasilkan jutaan spesies.</p></div>
+        <div><h4>Kondisi Goldilocks</h4><p>{a.goldilocks.map((g, i) => (i ? g.toLowerCase() : g)).join(', ')}.</p></div>
+        <div><h4>Mengapa penting bagimu</h4><p>Napasmu adalah warisan bakteri, selmu menyimpan bakteri yang dijinakkan, dan seluruh makhluk hidup adalah keluargamu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <Kuis items={kuis} />
+
+  <section class="tutup">
+    <div class="narrow reveal" style="text-align:center">
+      <p class="serif closing">
+        Selama hampir empat miliar tahun, tidak satu pun nenek moyangmu mati sebelum sempat mewariskan hidupnya. Kamu adalah
+        ujung dari rantai yang tidak pernah putus.
+      </p>
+      <Share text="Kamu masih bersaudara dengan pohon mangga di halaman. Ini kisah kehidupan di Bumi:" />
+      <nav class="pn" aria-label="Ambang lain">
+        <a class="panel" href={`/ambang/${prev.slug}`}><span class="muted">← Sebelumnya</span><strong>{prev.n}. {prev.judul}</strong></a>
+        <a class="panel" href={`/ambang/${next.slug}`} style="text-align:right"><span class="muted">Berikutnya →</span><strong>{next.n}. {next.judul}</strong></a>
+      </nav>
+    </div>
+  </section>
+
+  <Sumber items={sumber} draft />
+  <Komunitas />
+</Base>
+
+<script define:vars={{ hrs: evs.map((e) => e.h) }}>
+  const hand = document.getElementById('hj-hand');
+  const btns = document.querySelectorAll('.hj-list button');
+  const infos = document.querySelectorAll('.hj-info > div');
+  const dots = document.querySelectorAll('.dial .ev');
+  function pick(i) {
+    hand.style.transform = `rotate(${(hrs[i] / 24) * 360}deg)`;
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+    infos.forEach((d) => (d.hidden = Number(d.dataset.i) !== i));
+    dots.forEach((d) => d.classList.toggle('on', Number(d.dataset.i) === i));
+  }
+  btns.forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+  dots.forEach((d) => d.addEventListener('click', () => pick(Number(d.dataset.i))));
+  pick(2);
+</script>
+
+<style>
+  .hj { max-width: 1000px; margin: 32px auto 0; display: grid; grid-template-columns: 340px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 820px) { .hj { grid-template-columns: 1fr; } .dial { max-width: 300px; margin: 0 auto; } }
+  .dial { width: 100%; height: auto; display: block; }
+  .dial .hr { fill: #9aa3c7; font-size: 12px; font-family: var(--font-body); }
+  .dial .ev { fill: #eef0fa; stroke: #05060d; stroke-width: 2; cursor: pointer; transition: r 0.2s, fill 0.2s; }
+  .dial .ev.on { fill: var(--accent); r: 8; }
+  #hj-hand { transform-origin: 170px 170px; transition: transform 0.8s cubic-bezier(.3,.7,.2,1); }
+  .hj-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hj-list button { font: inherit; font-size: 0.84rem; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; text-align: left; }
+  .hj-list button span { font-family: var(--font-display); color: var(--ink-3); margin-right: 6px; }
+  .hj-list button[aria-pressed='true'] { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .hj-list button[aria-pressed='true'] span { color: var(--accent); }
+  .hj-info { margin-top: 18px; min-height: 130px; }
+  .hj-when { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .hj-when .muted { font-family: var(--font-body); font-weight: 400; font-size: 0.95rem; }
+  .hj-info p { color: var(--ink-2); margin: 0; }
+  .hj-key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.85rem; color: var(--ink-2); }
+  .hj-key i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; background: var(--c); margin-right: 8px; vertical-align: 2px; }
+
+  .endo { max-width: 1000px; margin: 32px auto 0; }
+  .endo svg { width: 100%; height: auto; display: block; }
+  .en { fill: #cfd6ff; font-size: 15px; font-family: var(--font-body); }
+  .en.sm { font-size: 12px; fill: #9fb6ff; }
+  @media (max-width: 640px) { .en { font-size: 19px; } .en.sm { font-size: 15px; } }
+  .bac { animation: swim 4s ease-in-out infinite; }
+  @keyframes swim { 50% { transform: translate(-14px, 8px); } }
+  .mito { animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
+  @media (prefers-reduced-motion: reduce) { .bac, .mito { animation: none; } }
+
+  .selwrap, .pkwrap { max-width: 1000px; margin: 32px auto; }
+  .lokal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 820px) { .lokal .two { grid-template-columns: 1fr; } }
+  .lokal .two p { color: var(--ink-2); margin: 0 0 0.8em; }
+  .lokal .two h3 { margin-top: 8px; }
+  .yr { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 9vw, 4.6rem); line-height: 1; color: var(--accent); display: block; }
+</style>
