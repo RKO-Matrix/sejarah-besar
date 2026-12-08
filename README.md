@@ -39,3 +39,12 @@ npm run build    # hasil situs statis di folder dist/
 
 Baca [CONTRIBUTING.md](CONTRIBUTING.md). Koreksi fakta, sumber yang lebih baik,
 dan contoh lokal dari daerahmu sangat diterima.
+
+## Lisensi
+
+- **Kode** (komponen, skrip, konfigurasi): [MIT](LICENSE).
+- **Isi** (teks, ilustrasi, video, dan data yang kami susun): [CC BY 4.0](LICENSE-KONTEN).
+  Bebas dipakai, disalin, dan diubah, termasuk untuk kelas dan sekolah, asal mencantumkan
+  **"Sejarah Besar (bighistory.rkomatrix.com)"**.
+- **Data pihak ketiga** mengikuti lisensi sumbernya: Our World in Data (CC BY 4.0) dan
+  NOAA ETOPO1 (domain publik). Rincian sumber tercantum di tiap halaman.
