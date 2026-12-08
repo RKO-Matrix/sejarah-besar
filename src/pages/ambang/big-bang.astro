@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Share from '../../components/Share.astro';
 import Komunitas from '../../components/Komunitas.astro';
+import Sumber from '../../components/Sumber.astro';
 import { AMBANG } from '../../data/ambang';
 import TvSemut from '../../components/ilustrasi/TvSemut.astro';
 import Observatorium from '../../components/ilustrasi/Observatorium.astro';
@@ -354,19 +355,7 @@ const sumber = [
   </section>
 
   <!-- SUMBER -->
-  <section class="sumber" id="sumber">
-    <div class="narrow">
-      <h2>Sumber</h2>
-      <p class="muted">
-        Halaman ini sudah ditinjau pada November 2026. Menemukan kesalahan? Kabari kami lewat komunitas; koreksi akan kami catat.
-      </p>
-      <ol>
-        {sumber.map((s) => (
-          <li><a href={s.u} rel="noopener">{s.t}</a><br /><span class="muted">{s.n}</span></li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  <Sumber items={sumber} ditinjau="November 2026" />
 
   <Komunitas />
 </Base>
@@ -551,8 +540,4 @@ const sumber = [
   .next strong { font-family: var(--font-display); font-size: 1.4rem; color: var(--c); }
   .next span:last-child { color: var(--ink-2); }
 
-  .sumber { padding-top: 40px; }
-  .sumber h2 { font-size: 1.5rem; }
-  .sumber ol { padding-left: 1.2em; display: grid; gap: 12px; font-size: 0.92rem; }
-  .sumber a { color: var(--ink-2); }
 </style>

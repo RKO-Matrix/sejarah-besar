@@ -1,17 +1,24 @@
 ---
+import { laporUrl } from '../data/site';
 type Item = { t: string; u: string; n: string };
 interface Props { items: Item[]; draft?: boolean; ditinjau?: string }
 const { items, draft = false, ditinjau } = Astro.props;
+const lapor = laporUrl(Astro.url.pathname);
 ---
 <section class="sumber" id="sumber">
   <div class="narrow">
     <h2>Sumber</h2>
     <p class="muted">
       {draft
-        ? 'Halaman ini masih draf dan sedang menunggu tinjauan. Menemukan kesalahan? Kabari kami lewat komunitas.'
-        : `Halaman ini sudah ditinjau${ditinjau ? ` pada ${ditinjau}` : ''}. Menemukan kesalahan? Kabari kami lewat komunitas; koreksi akan kami catat.`}
+        ? 'Halaman ini masih draf dan sedang menunggu tinjauan.'
+        : `Halaman ini sudah ditinjau${ditinjau ? ` pada ${ditinjau}` : ''}; koreksi akan kami catat.`}
     </p>
     <ol>{items.map((s) => <li><a href={s.u} rel="noopener">{s.t}</a><br /><span class="muted">{s.n}</span></li>)}</ol>
+    <p class="lapor">
+      <strong>Menemukan kesalahan?</strong>
+      <a href={lapor} rel="noopener">Laporkan di GitHub →</a>
+      <span class="muted">atau kabari kami lewat <a href="/komunitas">komunitas</a>.</span>
+    </p>
   </div>
 </section>
 <style>
@@ -19,4 +26,6 @@ const { items, draft = false, ditinjau } = Astro.props;
   .sumber h2 { font-size: 1.5rem; }
   .sumber ol { padding-left: 1.2em; display: grid; gap: 12px; font-size: 0.92rem; }
   .sumber a { color: var(--ink-2); }
+  .lapor { margin-top: 28px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .lapor > a { color: var(--accent, var(--ink)); font-weight: 600; }
 </style>

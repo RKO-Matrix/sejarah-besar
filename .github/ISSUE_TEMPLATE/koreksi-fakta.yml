@@ -1,0 +1,35 @@
+name: Koreksi fakta
+description: Laporkan klaim yang keliru, sumber yang lemah, atau informasi yang sudah usang.
+title: "[Koreksi] "
+labels: ["koreksi"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah membantu Sejarah Besar lebih akurat! Laporan yang disertai sumber paling cepat kami tindak lanjuti.
+  - type: input
+    id: halaman
+    attributes:
+      label: Halaman
+      description: Alamat halaman yang berisi kesalahan.
+      placeholder: https://bighistory.rkomatrix.com/ambang/...
+    validations:
+      required: true
+  - type: textarea
+    id: klaim
+    attributes:
+      label: Kalimat atau klaim yang keliru
+      description: Salin kalimatnya dari halaman.
+    validations:
+      required: true
+  - type: textarea
+    id: koreksi
+    attributes:
+      label: Seharusnya bagaimana?
+    validations:
+      required: true
+  - type: textarea
+    id: sumber
+    attributes:
+      label: Sumber
+      description: Utamakan makalah jurnal atau lembaga resmi. Judul berita populer sering menyesatkan.

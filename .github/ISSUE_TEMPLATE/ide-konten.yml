@@ -1,0 +1,21 @@
+name: Ide atau contoh lokal
+description: Usulkan materi baru, contoh kearifan lokal, atau ide interaktif.
+title: "[Ide] "
+labels: ["ide"]
+body:
+  - type: input
+    id: ambang
+    attributes:
+      label: Ambang yang terkait
+      placeholder: "Misalnya: Ambang 6 — Pembelajaran Kolektif"
+  - type: textarea
+    id: ide
+    attributes:
+      label: Idenya
+      description: Ceritakan contoh lokal, tradisi, situs, atau ide interaktifnya. Sebutkan daerahnya.
+    validations:
+      required: true
+  - type: textarea
+    id: sumber
+    attributes:
+      label: Sumber (bila ada)
