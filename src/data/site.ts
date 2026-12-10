@@ -6,7 +6,7 @@ export const SITE = {
   description:
     'Kisah alam semesta dari Big Bang hingga hari ini, dalam Bahasa Indonesia. Berbasis sains, dengan akar dan contoh dari Indonesia.',
   url: 'https://bighistory.rkomatrix.com',
-  COMMUNITY_URL: null as string | null,
+  COMMUNITY_URL: 'https://t.me/sejarahbesar' as string | null,
   COMMUNITY_LABEL: 'Gabung channel Telegram',
   REPO_URL: 'https://github.com/RKO-Matrix/sejarah-besar',
 };
