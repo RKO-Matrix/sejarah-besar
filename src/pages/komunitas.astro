@@ -16,9 +16,15 @@ import { SITE } from '../data/site';
         <li>Tanya jawab dengan tim dan pengulas sains</li>
         <li>Laporkan kesalahan dan bantu kami lebih akurat</li>
       </ul>
-      <p style="margin-top:28px">
+      <p class="muted" style="margin-top:20px;font-size:.95rem">
+        <strong>Channel</strong> untuk kabar terbaru; <strong>grup</strong> untuk bertanya, berdiskusi, dan berbagi kearifan lokal daerahmu.
+      </p>
+      <p style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px">
         {SITE.COMMUNITY_URL ? (
-          <a class="btn btn-primary" href={SITE.COMMUNITY_URL} rel="noopener">{SITE.COMMUNITY_LABEL} →</a>
+          <>
+            <a class="btn btn-primary" href={SITE.COMMUNITY_URL} rel="noopener">{SITE.COMMUNITY_LABEL} →</a>
+            <a class="btn btn-ghost" href={SITE.GROUP_URL} rel="noopener">Gabung grup diskusi</a>
+          </>
         ) : (
           <span class="btn btn-primary" aria-disabled="true">Channel Telegram segera hadir</span>
         )}
@@ -51,6 +57,10 @@ import { SITE } from '../data/site';
       <p class="aksi">
         <a class="btn btn-ghost" href={SITE.REPO_URL} rel="noopener">Lihat di GitHub →</a>
         <a class="btn btn-ghost" href={`${SITE.REPO_URL}/blob/main/CONTRIBUTING.md`} rel="noopener">Panduan kontributor</a>
+      </p>
+      <p class="muted" style="font-size:.95rem">
+        Belum pernah memakai GitHub? Tidak apa-apa. Mampir ke topik <strong>Ruang Kontributor</strong> di
+        <a href={SITE.GROUP_URL} rel="noopener">grup Telegram</a>, kami bantu langkah demi langkah.
       </p>
       <p class="muted" style="font-size:.9rem">
         Isi berlisensi CC BY 4.0: boleh dipakai di kelas dan sekolah, asal mencantumkan "Sejarah Besar".

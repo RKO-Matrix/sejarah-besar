@@ -1,5 +1,5 @@
-// Pengaturan situs. Isi COMMUNITY_URL dengan tautan channel Telegram begitu sudah dibuat;
-// selama masih null, tombol komunitas tampil sebagai "segera hadir".
+// Pengaturan situs. COMMUNITY_URL = channel Telegram (pengumuman); bila null, tombol tampil "segera hadir".
+// GROUP_URL = grup diskusi komunitas (bertopik).
 export const SITE = {
   name: 'Sejarah Besar',
   tagline: 'Dari Big Bang sampai kamu.',
@@ -8,6 +8,7 @@ export const SITE = {
   url: 'https://bighistory.rkomatrix.com',
   COMMUNITY_URL: 'https://t.me/sejarahbesar' as string | null,
   COMMUNITY_LABEL: 'Gabung channel Telegram',
+  GROUP_URL: 'https://t.me/sejarahbesar_komunitas',
   REPO_URL: 'https://github.com/RKO-Matrix/sejarah-besar',
 };
 
