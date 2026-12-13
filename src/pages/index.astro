@@ -2,7 +2,9 @@
 import Base from '../layouts/Base.astro';
 import KalenderKosmik from '../components/KalenderKosmik.astro';
 import Komunitas from '../components/Komunitas.astro';
+import VideoYouTube from '../components/VideoYouTube.astro';
 import { AMBANG } from '../data/ambang';
+import { SITE } from '../data/site';
 ---
 <Base>
   <section class="hero">
@@ -31,6 +33,22 @@ import { AMBANG } from '../data/ambang';
         <blockquote class="serif">"Kita adalah cara bagi kosmos untuk mengenal dirinya sendiri."</blockquote>
         <figcaption>Carl Sagan, <cite>Cosmos</cite> (1980)</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section id="tonton" class="tonton">
+    <div class="wrap">
+      <div class="narrow reveal" style="text-align:center;margin-bottom:36px">
+        <span class="eyebrow">Tonton</span>
+        <h2>Kisah Terbesar yang Pernah Ada</h2>
+        <p class="lead">Seluruh 13,8 miliar tahun, dari Big Bang sampai kamu, dalam 14 menit.</p>
+      </div>
+      <div class="video reveal">
+        <VideoYouTube id={SITE.INTRO_VIDEO_ID} judul="Kisah Terbesar yang Pernah Ada" sampul="/video/intro-kisah.jpg" durasi="13:58" />
+      </div>
+      <p class="reveal" style="text-align:center;margin-top:20px">
+        <a class="btn btn-ghost" href={SITE.YOUTUBE_URL} rel="noopener">Kunjungi channel YouTube →</a>
+      </p>
     </div>
   </section>
 
@@ -116,6 +134,9 @@ import { AMBANG } from '../data/ambang';
   .quote { margin: 64px 0 0; padding-left: 22px; border-left: 2px solid var(--gold); }
   .quote blockquote { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.35; }
   .quote figcaption { color: var(--ink-3); margin-top: 10px; font-size: 0.92rem; }
+
+  .tonton { padding: 40px 0 96px; }
+  .tonton .video { max-width: 960px; margin: 0 auto; }
 
   .track { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; display: grid; gap: 14px; position: relative; }
   .track::before { content: ''; position: absolute; left: 31px; top: 20px; bottom: 20px; width: 1px; background: linear-gradient(var(--gold), #c9a2ff 70%, #6fe3e1); opacity: 0.4; }

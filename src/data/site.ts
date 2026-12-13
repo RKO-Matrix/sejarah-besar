@@ -10,6 +10,9 @@ export const SITE = {
   COMMUNITY_LABEL: 'Gabung channel Telegram',
   GROUP_URL: 'https://t.me/sejarahbesar_komunitas',
   REPO_URL: 'https://github.com/RKO-Matrix/sejarah-besar',
+  YOUTUBE_URL: 'https://www.youtube.com/@sejarahbesarid',
+  /** Video pembuka di beranda: "Kisah Terbesar yang Pernah Ada". */
+  INTRO_VIDEO_ID: 'hCOQA5u2WSg',
 };
 
 /** Tautan formulir "Koreksi fakta" di GitHub, terisi otomatis dengan alamat halaman. */
