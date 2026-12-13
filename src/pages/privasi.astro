@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+const KONTAK = 'admin.rkomatrix@gmail.com';
+---
+<Base title="Privasi" description="Kebijakan privasi Sejarah Besar: data apa yang (tidak) kami kumpulkan.">
+  <section>
+    <div class="narrow">
+      <span class="eyebrow">Kebijakan privasi</span>
+      <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Kami tidak mengumpulkan data pribadimu.</h1>
+      <p class="lead">
+        Sejarah Besar adalah situs edukasi. Tidak ada akun, tidak ada formulir data pribadi, tidak ada iklan,
+        tidak ada cookie, dan tidak ada alat analitik atau pelacak.
+      </p>
+      <p class="muted">Terakhir diperbarui: 13 Desember 2026.</p>
+
+      <h2 class="h">Catatan server</h2>
+      <p>
+        Seperti hampir semua situs web, server kami mencatat log akses standar: alamat IP, waktu kunjungan, halaman
+        yang dibuka, dan jenis peramban. Log ini hanya dipakai untuk menjaga keamanan dan memperbaiki gangguan,
+        dihapus otomatis setelah sekitar 14 hari, dan tidak pernah dijual atau dibagikan.
+      </p>
+
+      <h2 class="h">Layanan pihak ketiga</h2>
+      <ul class="std">
+        <li>
+          <strong>Google Fonts.</strong> Huruf di situs ini dimuat dari server Google, sehingga Google menerima
+          alamat IP peramban yang memintanya. Lihat <a href="https://policies.google.com/privacy" rel="noopener">Kebijakan Privasi Google</a>.
+        </li>
+        <li>
+          <strong>Tautan keluar.</strong> GitHub, Telegram, YouTube, dan situs sumber ilmiah yang kami tautkan
+          punya kebijakan privasinya sendiri. Laporan kesalahan lewat GitHub memerlukan akun GitHub dan tampil publik.
+        </li>
+        <li>
+          <strong>Komunitas Telegram.</strong> Pesan di grup terlihat oleh semua anggota. Jangan bagikan nomor HP,
+          alamat, nama sekolah, atau data pribadi lain di sana.
+        </li>
+      </ul>
+
+      <h2 class="h">Aplikasi pengunggah YouTube</h2>
+      <p>
+        Tim Sejarah Besar memakai aplikasi kecil, <em>Sejarah Besar Uploader</em>, yang terhubung ke YouTube API Services
+        untuk mengunggah dan mengelola video di channel YouTube kami sendiri. Aplikasi ini hanya dipakai oleh tim kami,
+        tidak mengakses data penonton atau pengguna lain, dan kunci aksesnya disimpan di server kami tanpa dibagikan
+        kepada siapa pun. Penggunaan YouTube tunduk pada
+        <a href="https://www.youtube.com/t/terms" rel="noopener">Ketentuan Layanan YouTube</a> dan
+        <a href="https://policies.google.com/privacy" rel="noopener">Kebijakan Privasi Google</a>.
+      </p>
+
+      <h2 class="h">Pertanyaan</h2>
+      <p>
+        Hubungi kami di <a href={`mailto:${KONTAK}`}>{KONTAK}</a>. Seluruh kode situs ini terbuka di
+        <a href={SITE.REPO_URL} rel="noopener">GitHub</a>, jadi siapa pun bisa memeriksa bahwa situs ini memang tidak memasang pelacak.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .h { font-size: clamp(1.4rem, 3vw, 1.8rem); margin-top: 2em; }
+  .std { padding-left: 1.2em; display: grid; gap: 10px; }
+  .std li { color: var(--ink-2); }
+  .std strong { color: var(--ink); }
+</style>
