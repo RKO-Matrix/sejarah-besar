@@ -9,7 +9,7 @@ interface Props {
   accent?: string;
   ogImage?: string;
 }
-const { title, description = SITE.description, accent, ogImage = '/og.png' } = Astro.props;
+const { title, description = SITE.description, accent, ogImage = '/og-v2.png' } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';

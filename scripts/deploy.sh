@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and publish the site to https://bighistory.rkomatrix.com (nginx on this server).
+# Build and publish the site to https://sejarahbesar.com (nginx on this server).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEST=${DEST:-/var/www/bighistory}

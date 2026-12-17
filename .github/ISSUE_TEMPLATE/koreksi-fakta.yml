@@ -12,7 +12,7 @@ body:
     attributes:
       label: Halaman
       description: Alamat halaman yang berisi kesalahan.
-      placeholder: https://bighistory.rkomatrix.com/ambang/...
+      placeholder: https://sejarahbesar.com/ambang/...
     validations:
       required: true
   - type: textarea

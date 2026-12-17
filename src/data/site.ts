@@ -5,7 +5,7 @@ export const SITE = {
   tagline: 'Dari Big Bang sampai kamu.',
   description:
     'Kisah alam semesta dari Big Bang hingga hari ini, dalam Bahasa Indonesia. Berbasis sains, dengan akar dan contoh dari Indonesia.',
-  url: 'https://bighistory.rkomatrix.com',
+  url: 'https://sejarahbesar.com',
   COMMUNITY_URL: 'https://t.me/sejarahbesar' as string | null,
   COMMUNITY_LABEL: 'Gabung channel Telegram',
   GROUP_URL: 'https://t.me/sejarahbesar_komunitas',

@@ -1,7 +1,7 @@
 ---
 interface Props { text: string; }
 const { text } = Astro.props;
-const url = new URL(Astro.url.pathname, 'https://bighistory.rkomatrix.com').href;
+const url = new URL(Astro.url.pathname, 'https://sejarahbesar.com').href;
 const wa = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
 const x = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
 ---

@@ -2,7 +2,7 @@
 
 **Kisah terbesar yang pernah ada, dari Big Bang sampai kita, dalam bahasa Indonesia.**
 
-Situs: https://bighistory.rkomatrix.com
+Situs: https://sejarahbesar.com
 
 Sejarah Besar adalah gerakan pendidikan *Big History* berbahasa Indonesia untuk pelajar SMA.
 Isinya mengikuti kerangka **8 Ambang** (*thresholds*) dan memakai contoh dari Nusantara:
@@ -45,6 +45,6 @@ dan contoh lokal dari daerahmu sangat diterima.
 - **Kode** (komponen, skrip, konfigurasi): [MIT](LICENSE).
 - **Isi** (teks, ilustrasi, video, dan data yang kami susun): [CC BY 4.0](LICENSE-KONTEN).
   Bebas dipakai, disalin, dan diubah, termasuk untuk kelas dan sekolah, asal mencantumkan
-  **"Sejarah Besar (bighistory.rkomatrix.com)"**.
+  **"Sejarah Besar (sejarahbesar.com)"**.
 - **Data pihak ketiga** mengikuti lisensi sumbernya: Our World in Data (CC BY 4.0) dan
   NOAA ETOPO1 (domain publik). Rincian sumber tercantum di tiap halaman.
