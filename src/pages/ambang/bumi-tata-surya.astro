@@ -78,6 +78,7 @@ const kuis = [
 const sumber = [
   { t: 'Patterson, C. (1956). Age of meteorites and the earth. Geochimica et Cosmochimica Acta 10, 230–237.', u: 'https://doi.org/10.1016/0016-7037(56)90036-9', n: 'Umur Bumi dari timbal meteorit: 4,55 miliar tahun.' },
   { t: 'Patterson, C. C. (1965). Contaminated and natural lead environments of man. Archives of Environmental Health 11, 344–360.', u: 'https://doi.org/10.1080/00039896.1965.10664229', n: 'Patterson menunjukkan bahwa timbal di lingkungan manusia sebagian besar berasal dari pencemaran.' },
+  { t: 'Mielke, H. W. & Egendorf, S. P. (2023). Getting the lead out: a career-long perspective on leaded gasoline, dust, soil, and proactive pediatric exposure prevention. Medical Research Archives 11(5).', u: 'https://doi.org/10.18103/mra.v11i5.3813', n: 'Larangan global bensin bertimbal untuk kendaraan jalan raya tercapai pada Agustus 2021.' },
   { t: 'Dalrymple, G. B. (2001). The age of the Earth in the twentieth century: a problem (mostly) solved. Geological Society, London, Special Publications 190, 205–221.', u: 'https://doi.org/10.1144/GSL.SP.2001.190.01.14', n: 'Sejarah pengukuran umur Bumi; nilai 4,54 miliar tahun.' },
   { t: 'Jaffey, A. H. et al. (1971). Precision measurement of half-lives and specific activities of 235U and 238U. Physical Review C 4, 1889–1906.', u: 'https://doi.org/10.1103/PhysRevC.4.1889', n: 'Waktu paruh uranium-238 diukur dengan menghitung peluruhan: 4,468 miliar tahun.' },
   { t: 'Connelly, J. N. et al. (2012). The absolute chronology and thermal processing of solids in the solar protoplanetary disk. Science 338, 651–655.', u: 'https://doi.org/10.1126/science.1226919', n: 'Butiran padat tertua Tata Surya: 4.567,3 juta tahun.' },
@@ -100,14 +101,16 @@ const sumber = [
   { t: 'Costa, A. et al. (2014). The magnitude and impact of the Youngest Toba Tuff super-eruption. Frontiers in Earth Science 2, 16.', u: 'https://doi.org/10.3389/feart.2014.00016', n: 'Volume letusan Toba ± 5.300 km³ batuan padat (kisaran 2.000–6.000).' },
   { t: 'Smith, E. I. et al. (2018). Humans thrived in South Africa through the Toba eruption about 74,000 years ago. Nature 555, 511–515.', u: 'https://doi.org/10.1038/nature25967', n: 'Manusia bertahan melewati letusan Toba.' },
   { t: 'Oppenheimer, C. (2003). Climatic, environmental and human consequences of the largest known historic eruption: Tambora volcano (Indonesia) 1815. Progress in Physical Geography 27, 230–259.', u: 'https://doi.org/10.1191/0309133303pp379ra', n: 'Volume, korban, dan dampak iklim Tambora.' },
-  { t: 'Wikipedia. 1883 eruption of Krakatoa.', u: 'https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa', n: 'Sumber sekunder: jarak dengar 4.800 km dan jumlah korban.' },
+  { t: 'Mutaqin, B. W., Lavigne, F. et al. (2019). Volcanic eruption-induced tsunami in Indonesia: a review. IOP Conference Series: Earth and Environmental Science 256, 012023.', u: 'https://doi.org/10.1088/1755-1315/256/1/012023', n: 'Tsunami letusan Krakatau 1883 menewaskan sekitar 36.000 orang.' },
+  { t: 'Wikipedia. 1883 eruption of Krakatoa.', u: 'https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa', n: 'Sumber sekunder, sementara: ledakan terdengar di Pulau Rodrigues, ± 4.800 km.' },
   { t: 'McAdoo, B. G. et al. (2006). Smong: How an oral history saved thousands on Indonesia’s Simeulue Island during the December 2004 and March 2005 tsunamis. Earthquake Spectra 22, S661–S669.', u: 'https://doi.org/10.1193/1.2204966', n: 'Tradisi smong di Simeulue; 7 korban dalam tsunami Desember 2004 dan Maret 2005; gelombang > 10 m di Langi, ujung utara pulau.' },
-  { t: 'Wikipedia. List of volcanoes in Indonesia.', u: 'https://en.wikipedia.org/wiki/List_of_volcanoes_in_Indonesia', n: 'Sumber sekunder: 127 gunung api aktif (data 2012).' },
+  { t: 'Hidayatullah, N. A. et al. (2020). Volcano multiparameter monitoring system based on Internet of Things (IoT). Australian Journal of Electrical and Electronics Engineering 17, 228–238.', u: 'https://doi.org/10.1080/1448837X.2020.1817250', n: 'Indonesia memiliki 127 gunung api aktif; 69 di antaranya dipantau sepanjang waktu.' },
   { t: 'Alexander, C. M. O’D. et al. (2012). The provenances of asteroids, and their contributions to the volatile inventories of the terrestrial planets. Science 337, 721–723.', u: 'https://doi.org/10.1126/science.1223474', n: 'Asal-usul air Bumi.' },
   { t: 'Piani, L. et al. (2020). Earth’s water may have been inherited from material similar to enstatite chondrite meteorites. Science 369, 1110–1113.', u: 'https://doi.org/10.1126/science.aba1948', n: 'Asal-usul air Bumi.' },
   { t: 'Gritschneder, M. et al. (2012). The supernova triggered formation and enrichment of our solar system. Astrophysical Journal 745, 22.', u: 'https://doi.org/10.1088/0004-637X/745/1/22', n: 'Hipotesis supernova pemicu.' },
   { t: 'Korenaga, J. (2013). Initiation and evolution of plate tectonics on Earth: theories and observations. Annual Review of Earth and Planetary Sciences 41, 117–151.', u: 'https://doi.org/10.1146/annurev-earth-050212-124208', n: 'Kapan tektonik lempeng dimulai.' },
-  { t: 'Wikipedia. Inge Lehmann.', u: 'https://en.wikipedia.org/wiki/Inge_Lehmann', n: 'Sumber sekunder: penemuan inti dalam Bumi (1936).' },
+  { t: 'Kölbl-Ebert, M. (2001). Inge Lehmann’s paper: “P′” (1936). Episodes 24, 262–267.', u: 'https://doi.org/10.18814/epiiugs/2001/v24i4/007', n: 'Dari data gelombang P, Lehmann menyimpulkan pada 1936 bahwa Bumi punya inti dalam.' },
+  { t: 'Dziewonski, A. M. & Gilbert, F. (1971). Solidity of the inner core of the Earth inferred from normal mode observations. Nature 234, 465–466.', u: 'https://doi.org/10.1038/234465a0', n: 'Bukti bahwa inti dalam Bumi padat.' },
   { t: 'OER Project. Big History Project, Unit 4: Earth and the Solar System.', u: 'https://www.oerproject.com/Big-History', n: 'Kerangka ambang & kondisi Goldilocks.' },
 ];
 ---
@@ -353,7 +356,7 @@ const sumber = [
       <div class="panel reveal">
         <span class="n">2</span>
         <h3>Gelombang gempa</h3>
-        <p>Getaran gempa merambat menembus Bumi dan berbelok saat melewati lapisan yang berbeda. Dari rekaman seismograf di seluruh dunia, Inge Lehmann menemukan pada 1936 bahwa Bumi punya inti dalam yang padat.</p>
+        <p>Getaran gempa merambat menembus Bumi dan berbelok saat melewati lapisan yang berbeda. Dari rekaman seismograf di seluruh dunia, Inge Lehmann menemukan pada 1936 bahwa di dalam inti Bumi ada inti dalam. Pada 1971, getaran seluruh planet setelah gempa besar membuktikan bahwa inti dalam itu padat.</p>
       </div>
       <div class="panel reveal">
         <span class="n">3</span>
