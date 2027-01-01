@@ -102,7 +102,7 @@ const sumber = [
   { t: 'Smith, E. I. et al. (2018). Humans thrived in South Africa through the Toba eruption about 74,000 years ago. Nature 555, 511–515.', u: 'https://doi.org/10.1038/nature25967', n: 'Manusia bertahan melewati letusan Toba.' },
   { t: 'Oppenheimer, C. (2003). Climatic, environmental and human consequences of the largest known historic eruption: Tambora volcano (Indonesia) 1815. Progress in Physical Geography 27, 230–259.', u: 'https://doi.org/10.1191/0309133303pp379ra', n: 'Volume, korban, dan dampak iklim Tambora.' },
   { t: 'Mutaqin, B. W., Lavigne, F. et al. (2019). Volcanic eruption-induced tsunami in Indonesia: a review. IOP Conference Series: Earth and Environmental Science 256, 012023.', u: 'https://doi.org/10.1088/1755-1315/256/1/012023', n: 'Tsunami letusan Krakatau 1883 menewaskan sekitar 36.000 orang.' },
-  { t: 'Wikipedia. 1883 eruption of Krakatoa.', u: 'https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa', n: 'Sumber sekunder, sementara: ledakan terdengar di Pulau Rodrigues, ± 4.800 km.' },
+  { t: 'Symons, G. J. (ed.) (1888). The Eruption of Krakatoa, and Subsequent Phenomena: Report of the Krakatoa Committee of the Royal Society. London: Trübner.', u: 'https://doi.org/10.3931/e-rara-16337', n: 'Ledakan terdengar di Pulau Rodrigues, 2.968 mil Inggris (± 4.800 km) dari Krakatau, tempat terjauh yang tercatat.' },
   { t: 'McAdoo, B. G. et al. (2006). Smong: How an oral history saved thousands on Indonesia’s Simeulue Island during the December 2004 and March 2005 tsunamis. Earthquake Spectra 22, S661–S669.', u: 'https://doi.org/10.1193/1.2204966', n: 'Tradisi smong di Simeulue; 7 korban dalam tsunami Desember 2004 dan Maret 2005; gelombang > 10 m di Langi, ujung utara pulau.' },
   { t: 'Hidayatullah, N. A. et al. (2020). Volcano multiparameter monitoring system based on Internet of Things (IoT). Australian Journal of Electrical and Electronics Engineering 17, 228–238.', u: 'https://doi.org/10.1080/1448837X.2020.1817250', n: 'Indonesia memiliki 127 gunung api aktif; 69 di antaranya dipantau sepanjang waktu.' },
   { t: 'Alexander, C. M. O’D. et al. (2012). The provenances of asteroids, and their contributions to the volatile inventories of the terrestrial planets. Science 337, 721–723.', u: 'https://doi.org/10.1126/science.1223474', n: 'Asal-usul air Bumi.' },
@@ -128,7 +128,7 @@ const sumber = [
         Batu tertua yang bisa kamu genggam tidak berasal dari Bumi. Ia jatuh dari langit, dan
         <strong>lebih tua dari planet kita</strong>.
       </p>
-      <p class="draft-flag">● Draf: menunggu tinjauan</p>
+      <p class="draft-flag ok">✓ Sudah ditinjau · Januari 2027</p>
     </div>
   </section>
 
@@ -462,7 +462,7 @@ const sumber = [
     </div>
   </section>
 
-  <Sumber items={sumber} draft />
+  <Sumber items={sumber} ditinjau="Januari 2027" />
   <Komunitas />
 </Base>
 
