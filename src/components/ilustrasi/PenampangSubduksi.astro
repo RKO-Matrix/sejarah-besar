@@ -1,7 +1,7 @@
 ---
 // Penampang selatan → utara melintasi Palung Jawa dan Pulau Jawa.
 // Jarak mendatar dan kedalaman berskala sama (1 satuan = 1 km); laut dan gunung dibesarkan agar terlihat.
-// Laju penunjaman ± 5,5 cm/tahun (5–6 cm/tahun, dibulatkan).
+// Laju penunjaman ± 6,7 cm/tahun (Tregoning dkk. 1994: 67 ± 7 mm/tahun).
 const SEA = 92; // permukaan laut
 const TRENCH = 210;
 // Garis atas lempeng yang menunjam (dipakai juga untuk jalur penanda waktu).
@@ -84,7 +84,7 @@ const stops = [
   </div>
   <figcaption class="muted">
     Penampang selatan Jawa. Jarak mendatar dan kedalaman digambar dengan skala yang sama; laut dan gunung dibesarkan agar
-    terlihat. Laju penunjaman di Palung Jawa sekitar 5–6 cm per tahun.
+    terlihat. Laju penunjaman di Palung Jawa sekitar 6–7 cm per tahun.
   </figcaption>
 </figure>
 
@@ -96,7 +96,7 @@ const stops = [
     const mark = fig.querySelector<SVGGElement>('#sb-mark')!;
     const km = fig.querySelector<HTMLElement>('.sb-km')!;
     const labels = fig.querySelectorAll<HTMLElement>('.sub-read [data-i]');
-    const RATE = 0.055; // meter per tahun
+    const RATE = 0.067; // meter per tahun
     const START = 60; // km dari tepi kiri, di dasar Samudra Hindia
     const fmt = (m: number) => {
       if (m < 1000) return `± ${Math.round(m).toLocaleString('id-ID')} meter`;

@@ -66,30 +66,34 @@ const kuis = [
     e: 'Bumi tidak menyimpan batu dari hari lahirnya. Meteorit adalah sisa bahan bangunan Tata Surya yang tidak pernah menjadi bagian planet.' },
   { q: 'Kenapa planet dekat Matahari berbatu, sedangkan planet jauh berupa raksasa gas dan es?',
     o: ['Di luar garis salju, es ikut membeku sehingga bahan padat jauh lebih banyak dan inti planet bisa tumbuh besar', 'Planet jauh lebih tua', 'Matahari meniup batuan ke luar'], a: 0,
-    e: 'Inti yang besar cukup kuat menarik gas di sekitarnya. Jupiter tumbuh paling cepat, kurang dari sejuta tahun setelah Tata Surya terbentuk.' },
+    e: 'Inti yang besar cukup kuat menarik gas di sekitarnya. Inti Jupiter diduga tumbuh paling cepat, kurang dari sejuta tahun setelah Tata Surya terbentuk.' },
   { q: 'Gunung api di Jawa berjajar dari barat ke timur karena…',
     o: ['Dibuat oleh angin muson', 'Lempeng Indo-Australia menyusup di bawah Jawa, dan pada kedalaman sekitar 100 km batuan di atasnya meleleh', 'Jawa berada di tengah lempeng'], a: 1,
     e: 'Air yang terlepas dari lempeng yang menunjam menurunkan titik leleh batuan mantel. Magma naik dan membangun deretan gunung api sejajar palung.' },
-  { q: 'Kenapa hanya 7 orang meninggal di Simeulue saat tsunami 2004?',
+  { q: 'Kenapa hanya 7 orang meninggal di Simeulue saat tsunami 2004 dan 2005?',
     o: ['Pulau itu jauh dari pusat gempa', 'Ada sistem sirene canggih', 'Penduduknya mewarisi cerita smong: kalau gempa kuat, segera lari ke bukit'], a: 2,
     e: 'Simeulue justru dekat dengan pusat gempa. Cerita yang diwariskan sejak tsunami 1907 bekerja lebih cepat daripada sistem peringatan mana pun. Itulah pembelajaran kolektif.' },
 ];
 
 const sumber = [
   { t: 'Patterson, C. (1956). Age of meteorites and the earth. Geochimica et Cosmochimica Acta 10, 230–237.', u: 'https://doi.org/10.1016/0016-7037(56)90036-9', n: 'Umur Bumi dari timbal meteorit: 4,55 miliar tahun.' },
+  { t: 'Patterson, C. C. (1965). Contaminated and natural lead environments of man. Archives of Environmental Health 11, 344–360.', u: 'https://doi.org/10.1080/00039896.1965.10664229', n: 'Patterson menunjukkan bahwa timbal di lingkungan manusia sebagian besar berasal dari pencemaran.' },
   { t: 'Dalrymple, G. B. (2001). The age of the Earth in the twentieth century: a problem (mostly) solved. Geological Society, London, Special Publications 190, 205–221.', u: 'https://doi.org/10.1144/GSL.SP.2001.190.01.14', n: 'Sejarah pengukuran umur Bumi; nilai 4,54 miliar tahun.' },
   { t: 'Jaffey, A. H. et al. (1971). Precision measurement of half-lives and specific activities of 235U and 238U. Physical Review C 4, 1889–1906.', u: 'https://doi.org/10.1103/PhysRevC.4.1889', n: 'Waktu paruh uranium-238 diukur dengan menghitung peluruhan: 4,468 miliar tahun.' },
   { t: 'Connelly, J. N. et al. (2012). The absolute chronology and thermal processing of solids in the solar protoplanetary disk. Science 338, 651–655.', u: 'https://doi.org/10.1126/science.1226919', n: 'Butiran padat tertua Tata Surya: 4.567,3 juta tahun.' },
+  { t: 'Heck, P. R. et al. (2020). Lifetimes of interstellar dust from cosmic ray exposure ages of presolar silicon carbide. PNAS 117, 1884–1889.', u: 'https://doi.org/10.1073/pnas.1904573117', n: 'Butiran prasurya di meteorit Murchison lebih tua dari Tata Surya.' },
   { t: 'Wilde, S. A. et al. (2001). Evidence from detrital zircons for the existence of continental crust and oceans on the Earth 4.4 Gyr ago. Nature 409, 175–178.', u: 'https://doi.org/10.1038/35051550', n: 'Kristal zirkon tertua dari Jack Hills.' },
   { t: 'Valley, J. W. et al. (2014). Hadean age for a post-magma-ocean zircon confirmed by atom-probe tomography. Nature Geoscience 7, 219–223.', u: 'https://doi.org/10.1038/ngeo2075', n: 'Konfirmasi umur zirkon 4,4 miliar tahun.' },
   { t: 'Kruijer, T. S. et al. (2017). Age of Jupiter inferred from the distinct genetics and formation times of meteorites. PNAS 114, 6712–6716.', u: 'https://doi.org/10.1073/pnas.1704461114', n: 'Inti Jupiter ± 20 massa Bumi dalam kurang dari 1 juta tahun.' },
+  { t: 'Haisch, K. E., Lada, E. A. & Lada, C. J. (2001). Disk frequencies and lifetimes in young clusters. Astrophysical Journal 553, L153–L156.', u: 'https://doi.org/10.1086/320685', n: 'Cakram di sekitar bintang muda umumnya hilang dalam beberapa juta tahun.' },
+  { t: 'Wang, H. et al. (2017). Lifetime of the solar nebula constrained by meteorite paleomagnetism. Science 355, 623–627.', u: 'https://doi.org/10.1126/science.aaf5043', n: 'Gas cakram Tata Surya lenyap dalam sekitar 4 juta tahun.' },
   { t: 'Canup, R. M. & Asphaug, E. (2001). Origin of the Moon in a giant impact near the end of the Earth’s formation. Nature 412, 708–712.', u: 'https://doi.org/10.1038/35089010', n: 'Hipotesis tabrakan raksasa pembentuk Bulan.' },
   { t: 'Dickey, J. O. et al. (1994). Lunar Laser Ranging: A Continuing Legacy of the Apollo Program. Science 265, 482–490.', u: 'https://doi.org/10.1126/science.265.5171.482', n: 'Bulan menjauh ± 3,8 cm per tahun.' },
   { t: 'NASA. Planetary Fact Sheet.', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/', n: 'Diameter dan jarak planet untuk model skala.' },
   { t: 'Vine, F. J. & Matthews, D. H. (1963). Magnetic Anomalies Over Oceanic Ridges. Nature 199, 947–949.', u: 'https://doi.org/10.1038/199947a0', n: 'Bukti pemekaran dasar laut.' },
   { t: 'Bock, Y. et al. (2003). Crustal motion in Indonesia from Global Positioning System measurements. Journal of Geophysical Research 108, 2367.', u: 'https://doi.org/10.1029/2001JB000324', n: 'Gerak lempeng di Indonesia diukur dengan GPS.' },
   { t: 'Simons, W. J. F. et al. (2007). A decade of GPS in Southeast Asia: Resolving Sundaland motion and boundaries. Journal of Geophysical Research 112, B06420.', u: 'https://doi.org/10.1029/2005JB003868', n: 'Gerak Sundaland.' },
-  { t: 'Wikipedia. 2006 Pangandaran earthquake and tsunami: tectonic setting.', u: 'https://en.wikipedia.org/wiki/2006_Pangandaran_earthquake_and_tsunami', n: 'Sumber sekunder untuk laju penunjaman di selatan Jawa (± 5–6 cm/tahun).' },
+  { t: 'Tregoning, P. et al. (1994). First geodetic measurement of convergence across the Java Trench. Geophysical Research Letters 21, 2135–2138.', u: 'https://doi.org/10.1029/94GL01856', n: 'Laju penunjaman di Palung Jawa diukur dengan GPS: 67 ± 7 mm per tahun.' },
   { t: 'Yaemsiri, S. et al. (2010). Growth rate of human fingernails and toenails in healthy American young adults. JEADV 24, 420–423.', u: 'https://doi.org/10.1111/j.1468-3083.2009.03426.x', n: 'Kuku tangan tumbuh ± 3,5 mm per bulan.' },
   { t: 'Hall, R. (2012). Late Jurassic–Cenozoic reconstructions of the Indonesian region and the Indian Ocean. Tectonophysics 570–571, 1–41.', u: 'https://doi.org/10.1016/j.tecto.2012.04.021', n: 'Bagaimana kepulauan Indonesia terbentuk.' },
   { t: 'Storey, M., Roberts, R. G. & Saidin, M. (2012). Astronomically calibrated 40Ar/39Ar age for the Toba supereruption. PNAS 109, 18684–18688.', u: 'https://doi.org/10.1073/pnas.1208178109', n: 'Umur letusan Toba: 73.880 ± 320 tahun.' },
@@ -97,7 +101,7 @@ const sumber = [
   { t: 'Smith, E. I. et al. (2018). Humans thrived in South Africa through the Toba eruption about 74,000 years ago. Nature 555, 511–515.', u: 'https://doi.org/10.1038/nature25967', n: 'Manusia bertahan melewati letusan Toba.' },
   { t: 'Oppenheimer, C. (2003). Climatic, environmental and human consequences of the largest known historic eruption: Tambora volcano (Indonesia) 1815. Progress in Physical Geography 27, 230–259.', u: 'https://doi.org/10.1191/0309133303pp379ra', n: 'Volume, korban, dan dampak iklim Tambora.' },
   { t: 'Wikipedia. 1883 eruption of Krakatoa.', u: 'https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa', n: 'Sumber sekunder: jarak dengar 4.800 km dan jumlah korban.' },
-  { t: 'McAdoo, B. G. et al. (2006). Smong: How an oral history saved thousands on Indonesia’s Simeulue Island during the December 2004 and March 2005 tsunamis. Earthquake Spectra 22, S661–S669.', u: 'https://doi.org/10.1193/1.2204966', n: 'Tradisi smong di Simeulue.' },
+  { t: 'McAdoo, B. G. et al. (2006). Smong: How an oral history saved thousands on Indonesia’s Simeulue Island during the December 2004 and March 2005 tsunamis. Earthquake Spectra 22, S661–S669.', u: 'https://doi.org/10.1193/1.2204966', n: 'Tradisi smong di Simeulue; 7 korban dalam tsunami Desember 2004 dan Maret 2005.' },
   { t: 'Wikipedia. List of volcanoes in Indonesia.', u: 'https://en.wikipedia.org/wiki/List_of_volcanoes_in_Indonesia', n: 'Sumber sekunder: 127 gunung api aktif (data 2012).' },
   { t: 'Alexander, C. M. O’D. et al. (2012). The provenances of asteroids, and their contributions to the volatile inventories of the terrestrial planets. Science 337, 721–723.', u: 'https://doi.org/10.1126/science.1223474', n: 'Asal-usul air Bumi.' },
   { t: 'Piani, L. et al. (2020). Earth’s water may have been inherited from material similar to enstatite chondrite meteorites. Science 369, 1110–1113.', u: 'https://doi.org/10.1126/science.aba1948', n: 'Asal-usul air Bumi.' },
@@ -175,13 +179,15 @@ const sumber = [
       <p class="reveal">
         Para ilmuwan melakukan kebalikannya: mereka menghitung perbandingan uranium dan timbal di dalam batu, lalu menghitung
         mundur umurnya. Masalahnya, Bumi tidak menyimpan batu dari hari lahirnya. Lempeng yang bergerak, gunung api, hujan, dan
-        sungai terus mendaur ulang kulit Bumi. Benda tertua yang pernah ditemukan di Bumi adalah butiran kristal zirkon dari
+        sungai terus mendaur ulang kulit Bumi. Benda tertua yang berasal dari Bumi adalah butiran kristal zirkon dari
         Jack Hills, Australia Barat, berumur <strong>sekitar 4,4 miliar tahun</strong>.
       </p>
       <p class="reveal">
         Maka pada 1950-an, Clair Patterson memakai <strong>meteorit</strong>: sisa bahan bangunan Tata Surya yang tidak pernah
         menjadi bagian planet. Hasilnya 4,55 miliar tahun. Kini angka yang dipakai adalah <strong>4,54 miliar tahun</strong>
-        untuk Bumi, dan 4.567 juta tahun untuk butiran padat tertua di dalam meteorit, saksi detik-detik pertama Tata Surya.
+        untuk Bumi, dan 4.567 juta tahun untuk butiran padat tertua yang terbentuk di Tata Surya, tersimpan di dalam meteorit,
+        saksi detik-detik pertama Tata Surya. (Meteorit juga membawa butiran debu bintang yang lebih tua lagi, terbentuk di
+        sekitar bintang lain sebelum Matahari lahir.)
       </p>
       <aside class="panel pat ukur reveal">
         <h3>Tunggu dulu: apa yang sebenarnya diukur?</h3>
@@ -253,7 +259,7 @@ const sumber = [
         <li><span class="fj-t">&lt; 1 juta tahun kemudian</span><span class="pill k-hipotesis">Hipotesis</span><p>Inti Jupiter sudah sekitar 20 kali massa Bumi, menurut jejak kimia meteorit besi. Jupiter kemungkinan planet tertua.</p></li>
         <li><span class="fj-t">&lt; 10 juta tahun</span><span class="pill k-kuat">Bukti kuat</span><p>Gas di cakram lenyap. Cakram di sekitar bintang muda lain umumnya hilang dalam beberapa juta tahun.</p></li>
         <li><span class="fj-t">± 4,5 miliar tahun lalu</span><span class="pill k-hipotesis">Hipotesis</span><p>Benda seukuran Mars menabrak Bumi muda. Puingnya berkumpul menjadi Bulan.</p></li>
-        <li><span class="fj-t">± 4,4 miliar tahun lalu</span><span class="pill k-kuat">Bukti kuat</span><p>Kristal zirkon tertua terbentuk. Kimianya memberi petunjuk bahwa air cair mungkin sudah ada.</p></li>
+        <li><span class="fj-t">± 4,4 miliar tahun lalu</span><span class="pill k-kuat">Bukti kuat</span><p>Kristal zirkon tertua terbentuk.</p><span class="pill k-hipotesis">Hipotesis</span><p>Kimianya memberi petunjuk bahwa air cair mungkin sudah ada.</p></li>
       </ol>
     </div>
     <div class="narrow prose">
@@ -324,8 +330,8 @@ const sumber = [
         terdorong, bertabrakan, dan menyatu menjadi kepulauan yang kita kenal sekarang.
       </p>
       <p>
-        Di selatan Jawa, Lempeng Indo-Australia menyusup ke bawah Lempeng Sunda sekitar <strong>5–6 cm per tahun</strong>,
-        sedikit lebih cepat dari tumbuhnya kukumu (sekitar 4 cm per tahun). Pada kedalaman sekitar 100 km, air yang terlepas
+        Di selatan Jawa, Lempeng Indo-Australia menyusup ke bawah Lempeng Sunda sekitar <strong>6–7 cm per tahun</strong>,
+        lebih cepat dari tumbuhnya kukumu (sekitar 4 cm per tahun). Pada kedalaman sekitar 100 km, air yang terlepas
         dari lempeng itu membuat batuan mantel di atasnya meleleh. Magma naik, dan muncullah deretan gunung api.
       </p>
     </div>
@@ -412,7 +418,7 @@ const sumber = [
           <h3>Smong: cerita yang menyelamatkan satu pulau</h3>
           <p>
             Pada 26 Desember 2004, gempa raksasa di barat Aceh memicu salah satu tsunami paling mematikan dalam sejarah. Di
-            Simeulue, gelombang setinggi lebih dari 10 meter tiba kurang dari 10 menit setelah gempa. Tetapi dalam tsunami itu
+            Simeulue, gelombang tsunami tiba kurang dari 10 menit setelah gempa. Tetapi dalam tsunami itu
             dan tsunami berikutnya pada Maret 2005, hanya <strong>7 orang</strong> meninggal di pulau itu.
           </p>
           <p>
@@ -548,6 +554,7 @@ const sumber = [
   .fj li { border-top: 2px solid var(--accent); padding-top: 12px; }
   .fj-t { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; }
   .fj p { color: var(--ink-2); font-size: 0.93rem; margin: 8px 0 0; }
+  .fj p + .pill { margin-top: 10px; }
 
   .sk { max-width: 900px; margin: 32px auto 0; }
   .sk-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
