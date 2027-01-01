@@ -10,15 +10,33 @@ const KONTAK = 'admin.rkomatrix@gmail.com';
       <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Kami tidak mengumpulkan data pribadimu.</h1>
       <p class="lead">
         Sejarah Besar adalah situs edukasi. Tidak ada akun, tidak ada formulir data pribadi, tidak ada iklan,
-        tidak ada cookie, dan tidak ada alat analitik atau pelacak.
+        tidak ada cookie, dan tidak ada pelacak. Kami hanya menghitung jumlah kunjungan dari catatan server,
+        tanpa menyimpan data pribadi (lihat di bawah).
       </p>
-      <p class="muted">Terakhir diperbarui: 13 Desember 2026.</p>
+      <p class="muted">Terakhir diperbarui: Januari 2027.</p>
 
       <h2 class="h">Catatan server</h2>
       <p>
         Seperti hampir semua situs web, server kami mencatat log akses standar: alamat IP, waktu kunjungan, halaman
-        yang dibuka, dan jenis peramban. Log ini hanya dipakai untuk menjaga keamanan dan memperbaiki gangguan,
-        dihapus otomatis setelah sekitar 14 hari, dan tidak pernah dijual atau dibagikan.
+        yang dibuka, halaman asal (perujuk), dan jenis peramban. Log ini dipakai untuk menjaga keamanan, memperbaiki
+        gangguan, dan menghitung kunjungan. Log dihapus otomatis setelah sekitar 14 hari dan tidak pernah dijual atau dibagikan.
+      </p>
+
+      <h2 class="h">Penghitungan kunjungan</h2>
+      <p>
+        Untuk mengetahui apakah video dan unggahan kami sampai ke pembaca, sebuah program kecil di server kami sendiri
+        membaca log di atas dan hanya menyimpan angka gabungan per hari:
+      </p>
+      <ul class="std">
+        <li>berapa kali tiap halaman dibuka;</li>
+        <li>dari mana kunjungan datang secara umum, misalnya YouTube, Instagram, mesin pencari, atau nama situs lain
+          yang menautkan kami (hanya nama situsnya, bukan alamat lengkapnya);</li>
+        <li>penanda di tautan yang kami pasang sendiri, misalnya <code>?dari=yt</code> di deskripsi video.</li>
+      </ul>
+      <p>
+        Alamat IP, jenis peramban, dan alamat lengkap halaman asal tidak ikut disimpan, sehingga angka ini tidak bisa
+        dipakai untuk mengenali atau mengikuti siapa pun. Tidak ada cookie, tidak ada skrip pelacak di halaman, dan
+        tidak ada layanan pihak ketiga. Angka gabungan ini hanya dilihat tim kami.
       </p>
 
       <h2 class="h">Layanan pihak ketiga</h2>
@@ -55,7 +73,7 @@ const KONTAK = 'admin.rkomatrix@gmail.com';
       <h2 class="h">Pertanyaan</h2>
       <p>
         Hubungi kami di <a href={`mailto:${KONTAK}`}>{KONTAK}</a>. Seluruh kode situs ini terbuka di
-        <a href={SITE.REPO_URL} rel="noopener">GitHub</a>, jadi siapa pun bisa memeriksa bahwa situs ini memang tidak memasang pelacak.
+        <a href={SITE.REPO_URL} rel="noopener">GitHub</a>, jadi siapa pun bisa memeriksa bahwa situs ini memang tidak memasang cookie atau skrip pelacak.
       </p>
     </div>
   </section>
